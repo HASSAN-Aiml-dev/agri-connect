@@ -1,0 +1,6 @@
+{
+  "name": "KisanDirect - Farmer to Consumer Direct Marketplace",
+  "description": "A direct farm-to-consumer marketplace empowering farmers to list harvests directly with photos, eliminate middlemen markups, and allow customers to purchase fresh, traceable produce.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
