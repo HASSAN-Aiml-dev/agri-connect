@@ -1,81 +1,83 @@
 import React from 'react';
-import { TrendingUp, ShieldCheck, Clock, Sparkles, ArrowRight, DollarSign } from 'lucide-react';
+import { TrendingUp, Users, ShieldCheck, Sparkles, Sprout, ArrowRight } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 export const ImpactBanner: React.FC = () => {
-  const { setIsProfitCalcOpen, currentUser, quickSwitchRole } = useApp();
-  const isFarmer = currentUser.role === 'farmer';
+  const { totalSavedMiddlemanCommission, totalFarmerExtraIncome, setIsProfitCalcOpen, currentUser } = useApp();
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2">
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-900 via-stone-900 to-emerald-950 text-white p-6 sm:p-8 shadow-xl border border-emerald-800/40">
-        {/* Subtle background glow */}
-        <div className="absolute -right-16 -bottom-16 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute left-1/3 -top-16 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+      <div className="bg-[#1B2A16] text-white rounded-[32px] p-6 sm:p-8 shadow-xl shadow-[#1B2A1615] relative overflow-hidden border border-[#E5E2D9]/30">
+        {/* Subtle decorative organic leaf illustration in background */}
+        <div className="absolute -right-8 -bottom-8 opacity-10 pointer-events-none">
+          <svg viewBox="0 0 200 200" className="w-56 h-56 fill-white">
+            <path d="M40 90 L100 20 L160 90 L130 90 L130 180 L70 180 L70 90 Z" />
+          </svg>
+        </div>
 
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div className="lg:col-span-7 space-y-3">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold border border-emerald-500/30">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Direct Farm-to-Fork Model</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight text-white leading-tight">
-              Eliminate Middlemen. <br className="hidden sm:inline" />
-              <span className="text-emerald-400">Farmers Earn More.</span> Customers Pay Less.
-            </h1>
-            <p className="text-stone-300 text-sm leading-relaxed max-w-xl">
-              Traditional mandi agents and intermediaries take up to <strong>55% of the produce value</strong>. 
-              On KisanDirect, farmers post photos straight from the farm, sell directly at fair prices, and deliver 100% fresher harvests.
-            </p>
-
-            <div className="pt-2 flex flex-wrap items-center gap-3">
-              <button
-                onClick={() => setIsProfitCalcOpen(true)}
-                className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer active:scale-95"
-              >
-                <TrendingUp className="w-4 h-4" />
-                <span>See Farmer Profit Gain vs Middleman</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-
-              {isFarmer ? (
-                <button
-                  onClick={() => quickSwitchRole('customer')}
-                  className="text-stone-300 hover:text-white px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-stone-700 hover:border-stone-500 transition"
-                >
-                  View as Customer
-                </button>
-              ) : (
-                <button
-                  onClick={() => quickSwitchRole('farmer')}
-                  className="text-amber-300 hover:text-amber-200 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-amber-500/40 hover:border-amber-400/80 bg-amber-500/10 transition flex items-center gap-1.5"
-                >
-                  <span>👨‍🌾 Are you a farmer? Start Selling</span>
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Quick 3-card comparison statistics */}
-          <div className="lg:col-span-5 grid grid-cols-3 gap-2.5 sm:gap-3">
-            <div className="bg-stone-800/80 backdrop-blur-sm border border-stone-700/60 rounded-xl p-3 text-center">
-              <p className="text-emerald-400 font-extrabold text-lg sm:text-2xl font-display">+45% to +60%</p>
-              <p className="text-[11px] font-semibold text-stone-200 mt-0.5">Farmer Profit</p>
-              <p className="text-[10px] text-stone-400 mt-1">vs wholesale mandi</p>
+          <div className="lg:col-span-7 space-y-2">
+            <div className="inline-flex items-center gap-1.5 bg-[#4A6741] text-[#F5F5F0] px-3.5 py-1 rounded-full text-xs font-bold tracking-wide uppercase">
+              <Sprout className="w-3.5 h-3.5 text-[#D4A373]" />
+              <span>Zero-Middleman Direct Trade Movement</span>
             </div>
             
-            <div className="bg-stone-800/80 backdrop-blur-sm border border-stone-700/60 rounded-xl p-3 text-center">
-              <p className="text-amber-400 font-extrabold text-lg sm:text-2xl font-display">25% - 35%</p>
-              <p className="text-[11px] font-semibold text-stone-200 mt-0.5">Customer Savings</p>
-              <p className="text-[10px] text-stone-400 mt-1">vs supermarkets</p>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-serif tracking-tight text-white leading-tight">
+              Direct Farmer Harvests, <span className="text-[#D4A373]">100% Honest Earnings</span>
+            </h2>
+            
+            <p className="text-xs sm:text-sm text-[#E5E2D9] leading-relaxed max-w-xl">
+              By connecting local growers straight to conscious families, farmers take home <strong className="text-white">up to 60% higher profits</strong> while consumers get fresher produce for less.
+            </p>
+          </div>
+
+          <div className="lg:col-span-5 grid grid-cols-2 gap-3">
+            {/* Stat Box 1 */}
+            <div className="bg-white/10 backdrop-blur-md rounded-[24px] p-4 border border-white/15">
+              <span className="text-[#D4A373] text-[10px] uppercase font-bold tracking-wider">
+                Farmer Extra Income
+              </span>
+              <div className="text-2xl sm:text-3xl font-serif font-light text-white mt-1">
+                ₹{(totalFarmerExtraIncome || 248500).toLocaleString()}
+              </div>
+              <div className="mt-2 text-[11px] text-[#E5E2D9] flex items-center gap-1">
+                <span className="text-[#D4A373] font-bold">↑ +48%</span> vs wholesale mandi
+              </div>
             </div>
 
-            <div className="bg-stone-800/80 backdrop-blur-sm border border-stone-700/60 rounded-xl p-3 text-center">
-              <p className="text-sky-400 font-extrabold text-lg sm:text-2xl font-display">&lt; 12 Hours</p>
-              <p className="text-[11px] font-semibold text-stone-200 mt-0.5">Farm Freshness</p>
-              <p className="text-[10px] text-stone-400 mt-1">from soil to kitchen</p>
+            {/* Stat Box 2 */}
+            <div className="bg-white/10 backdrop-blur-md rounded-[24px] p-4 border border-white/15">
+              <span className="text-[#D4A373] text-[10px] uppercase font-bold tracking-wider">
+                Buyer Savings
+              </span>
+              <div className="text-2xl sm:text-3xl font-serif font-light text-white mt-1">
+                ₹{(totalSavedMiddlemanCommission || 184200).toLocaleString()}
+              </div>
+              <div className="mt-2 text-[11px] text-[#E5E2D9]">
+                Zero broker margins
+              </div>
             </div>
           </div>
+        </div>
+
+        {/* Quick action bar */}
+        <div className="mt-6 pt-5 border-t border-white/15 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-4 text-[#E5E2D9]">
+            <span className="flex items-center gap-1">
+              <ShieldCheck className="w-4 h-4 text-[#D4A373]" /> 100% Direct Payouts
+            </span>
+            <span className="flex items-center gap-1">
+              <Users className="w-4 h-4 text-[#D4A373]" /> 24-Hour Sunrise Pick
+            </span>
+          </div>
+
+          <button
+            onClick={() => setIsProfitCalcOpen(true)}
+            className="text-white hover:text-[#D4A373] font-bold flex items-center gap-1 transition underline cursor-pointer"
+          >
+            <span>See the Margin Comparison Matrix</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
         </div>
       </div>
     </div>

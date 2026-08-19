@@ -4,546 +4,493 @@ import {
   X, 
   Camera, 
   Upload, 
-  Image as ImageIcon, 
+  Leaf, 
   Sparkles, 
   Check, 
-  Trash2, 
-  Plus, 
-  Leaf, 
+  AlertCircle, 
+  Info,
+  Calendar,
+  Layers,
+  MapPin,
+  ChevronRight,
   TrendingUp,
-  Clock,
-  ShieldCheck,
-  Scale
+  Award
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { Category } from '../../types';
-import { PHOTO_SAMPLE_PRESETS } from '../../data/mockData';
+import { Category, ProductGrade } from '../../types';
+
+interface PresetCrop {
+  name: string;
+  category: Category;
+  unit: string;
+  defaultPrice: number;
+  marketMiddlemanPrice: number;
+  sampleImages: string[];
+  description: string;
+  tags: string[];
+}
+
+const PRESET_CROPS: PresetCrop[] = [
+  {
+    name: 'Nashik Red Onions (Export Grade)',
+    category: 'vegetables',
+    unit: 'kg',
+    defaultPrice: 32,
+    marketMiddlemanPrice: 48,
+    sampleImages: [
+      'https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?auto=format&fit=crop&w=600&q=80',
+      'https://images.unsplash.com/photo-1508747703725-719777637510?auto=format&fit=crop&w=600&q=80'
+    ],
+    description: 'Crisp, pungent red onions sorted and sun-cured for optimal shelf life.',
+    tags: ['Sun-Cured', 'Chemical-Free', 'Export Grade']
+  },
+  {
+    name: 'Vine-Ripened Organic Tomatoes',
+    category: 'vegetables',
+    unit: 'kg',
+    defaultPrice: 40,
+    marketMiddlemanPrice: 65,
+    sampleImages: [
+      'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=600&q=80'
+    ],
+    description: 'Naturally ripened on vines without artificial ethylene spraying.',
+    tags: ['Vine Ripened', 'Zero Carbide', 'Sweet & Juicy']
+  },
+  {
+    name: 'Farm-Fresh Green Capsicum',
+    category: 'vegetables',
+    unit: 'kg',
+    defaultPrice: 55,
+    marketMiddlemanPrice: 85,
+    sampleImages: [
+      'https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?auto=format&fit=crop&w=600&q=80'
+    ],
+    description: 'Crisp green bell peppers harvested fresh with morning dew.',
+    tags: ['Polyhouse Fresh', 'Crisp']
+  },
+  {
+    name: 'Ratnagiri Alphonso Mangoes (GI Tag)',
+    category: 'fruits',
+    unit: 'dozen',
+    defaultPrice: 650,
+    marketMiddlemanPrice: 950,
+    sampleImages: [
+      'https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=600&q=80'
+    ],
+    description: 'Authentic Ratnagiri orchard king of mangoes, grass-hay ripened.',
+    tags: ['GI Tagged', 'Hay Ripened', 'Aroma Rich']
+  },
+  {
+    name: 'Pure Raw Mustard Honey (Unprocessed)',
+    category: 'honey_organics',
+    unit: '500g jar',
+    defaultPrice: 320,
+    marketMiddlemanPrice: 490,
+    sampleImages: [
+      'https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=600&q=80'
+    ],
+    description: '100% Raw unprocessed honey straight from apiary boxes in organic fields.',
+    tags: ['Unpasteurized', 'Raw Bee Pollen', 'No Added Sugar']
+  }
+];
 
 export const ProductListingModal: React.FC = () => {
-  const { 
-    isListingModalOpen, 
-    setIsListingModalOpen, 
-    addProduct, 
-    currentUser, 
-    showNotification 
-  } = useApp();
+  const { isListingModalOpen, setIsListingModalOpen, addProduct, currentUser, showNotification } = useApp();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Form states
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<Category>('vegetables');
   const [description, setDescription] = useState('');
-  const [pricePerUnit, setPricePerUnit] = useState<number | ''>(40);
-  const [unit, setUnit] = useState<'kg' | 'g' | 'bunch' | 'dozen' | 'liter' | 'crate' | 'pack'>('kg');
-  const [marketMiddlemanPrice, setMarketMiddlemanPrice] = useState<number | ''>(65);
-  const [middlemanFarmerPayout, setMiddlemanFarmerPayout] = useState<number | ''>(18);
-  const [stockQuantity, setStockQuantity] = useState<number | ''>(150);
-  const [images, setImages] = useState<string[]>([]);
-  const [harvestDate, setHarvestDate] = useState('Today, 5:30 AM (Sunrise Harvest)');
+  const [pricePerUnit, setPricePerUnit] = useState<number>(45);
+  const [marketMiddlemanPrice, setMarketMiddlemanPrice] = useState<number>(70);
+  const [unit, setUnit] = useState('kg');
+  const [availableQuantity, setAvailableQuantity] = useState<number>(200);
   const [isOrganic, setIsOrganic] = useState(true);
-  const [grade, setGrade] = useState<'Grade A+' | 'Grade A' | 'Export Quality' | 'Farm Fresh Standard'>('Grade A+');
-  const [shelfLifeDays, setShelfLifeDays] = useState(7);
-  const [tags, setTags] = useState<string[]>(['Fresh Morning Harvest', 'Zero Chemicals']);
-
-  const [activeTab, setActiveTab] = useState<'upload' | 'presets'>('presets');
-  const [isDragging, setIsDragging] = useState(false);
+  const [grade, setGrade] = useState<ProductGrade>('Grade A+ (Premium Export)');
+  const [harvestDate, setHarvestDate] = useState('Harvested Today Morning (6:00 AM)');
+  const [images, setImages] = useState<string[]>([
+    'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=600&q=80'
+  ]);
+  const [tagsInput, setTagsInput] = useState('Zero Chemical, Direct Farm, 100% Fresh');
+  const [isUploading, setIsUploading] = useState(false);
 
   if (!isListingModalOpen) return null;
 
-  // Handle image upload from user device / camera
-  const handleFileUpload = (files: FileList | null) => {
+  const handleApplyPreset = (preset: PresetCrop) => {
+    setTitle(preset.name);
+    setCategory(preset.category);
+    setUnit(preset.unit);
+    setPricePerUnit(preset.defaultPrice);
+    setMarketMiddlemanPrice(preset.marketMiddlemanPrice);
+    setDescription(preset.description);
+    setImages(preset.sampleImages);
+    setTagsInput(preset.tags.join(', '));
+    showNotification(`Applied preset: ${preset.name}`);
+  };
+
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
     if (!files || files.length === 0) return;
 
-    Array.from(files).forEach((file) => {
-      if (!file.type.startsWith('image/')) return;
+    setIsUploading(true);
+    const newImages: string[] = [];
+
+    Array.from(files).forEach((file: File) => {
       const reader = new FileReader();
-      reader.onload = (e) => {
-        if (e.target?.result) {
-          setImages((prev) => [...prev, e.target!.result as string]);
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          newImages.push(reader.result);
+          if (newImages.length === files.length) {
+            setImages((prev) => [...newImages, ...prev]);
+            setIsUploading(false);
+            showNotification(`📸 ${files.length} field photo(s) added!`);
+          }
         }
       };
       reader.readAsDataURL(file);
     });
-    showNotification('Product photo uploaded successfully!');
   };
 
-  const handleSelectPreset = (preset: typeof PHOTO_SAMPLE_PRESETS[0]) => {
-    setImages([preset.url]);
-    setTitle(preset.defaultTitle);
-    setCategory(preset.category);
-    setUnit(preset.defaultUnit);
-    setPricePerUnit(preset.defaultPrice);
-    setMarketMiddlemanPrice(preset.marketPrice);
-    setMiddlemanFarmerPayout(preset.middlemanPayout);
-    setDescription(`Freshly harvested ${preset.name} straight from ${currentUser.farmDetails?.farmName || 'our farm'}. Grown naturally without toxic synthetic pesticides.`);
-    showNotification(`Selected ${preset.name} photo and autofilled harvest details.`);
-  };
-
-  const toggleTag = (tag: string) => {
-    setTags((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
-    );
+  const handleCameraSnap = () => {
+    const farmPics = [
+      'https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?auto=format&fit=crop&w=600&q=80',
+      'https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?auto=format&fit=crop&w=600&q=80',
+      'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=600&q=80',
+      'https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=600&q=80'
+    ];
+    const randomPic = farmPics[Math.floor(Math.random() * farmPics.length)];
+    setImages((prev) => [randomPic, ...prev]);
+    showNotification('📸 Harvest photo captured!');
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (!title.trim()) {
-      showNotification('Please enter a crop/produce name.');
+    if (!title.trim() || images.length === 0) {
+      showNotification('Please enter a crop title and at least 1 photo.');
       return;
     }
 
-    if (images.length === 0) {
-      // default to first preset if no image
-      images.push(PHOTO_SAMPLE_PRESETS[0].url);
-    }
-
-    const price = Number(pricePerUnit) || 40;
-    const mktPrice = Number(marketMiddlemanPrice) || Math.round(price * 1.5);
-    const mmPayout = Number(middlemanFarmerPayout) || Math.round(price * 0.45);
+    const calculatedMiddlemanPayout = Math.round(pricePerUnit * 0.62);
 
     addProduct({
+      farmerId: currentUser.id,
+      farmerName: currentUser.name,
+      farmName: currentUser.farmDetails?.farmName || `${currentUser.name}'s Farm`,
       title: title.trim(),
       category,
-      description: description.trim() || 'Direct freshly picked farm produce.',
-      pricePerUnit: price,
+      description: description.trim() || `Fresh, direct from ${currentUser.name}'s estate in ${currentUser.location}. 100% natural.`,
+      pricePerUnit: Number(pricePerUnit),
+      marketMiddlemanPrice: Number(marketMiddlemanPrice) || Math.round(pricePerUnit * 1.5),
+      middlemanFarmerPayout: calculatedMiddlemanPayout,
       unit,
-      marketMiddlemanPrice: mktPrice,
-      middlemanFarmerPayout: mmPayout,
-      stockQuantity: Number(stockQuantity) || 100,
-      availableQuantity: Number(stockQuantity) || 100,
-      images,
-      harvestDate,
+      availableQuantity: Number(availableQuantity),
+      images: images.length > 0 ? images : ['https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=600&q=80'],
       isOrganic,
-      organicCertNumber: currentUser.farmDetails?.certNumber || 'NPOP/CERT-2026',
-      tags,
       grade,
-      shelfLifeDays
+      harvestDate: harvestDate.trim() || 'Harvested Today Morning',
+      location: currentUser.location,
+      distanceKm: Math.floor(Math.random() * 25) + 4,
+      tags: tagsInput.split(',').map((t) => t.trim()).filter(Boolean)
     });
 
     setIsListingModalOpen(false);
   };
 
-  const calculatedExtraGainPerUnit = Number(pricePerUnit || 0) - Number(middlemanFarmerPayout || 0);
+  const estimatedExtraProfitPerUnit = Math.max(0, pricePerUnit - Math.round(pricePerUnit * 0.62));
+  const estimatedTotalExtraGain = estimatedExtraProfitPerUnit * availableQuantity;
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm overflow-y-auto">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-sm overflow-y-auto">
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 15 }}
+          initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 15 }}
-          className="bg-white rounded-3xl shadow-2xl border border-stone-200 w-full max-w-3xl overflow-hidden my-6 max-h-[92vh] flex flex-col"
+          exit={{ opacity: 0, scale: 0.95, y: 20 }}
+          className="bg-white rounded-[32px] shadow-2xl border border-[#E5E2D9] w-full max-w-3xl overflow-hidden my-6 max-h-[90vh] flex flex-col"
         >
-          {/* Modal Header */}
-          <div className="bg-gradient-to-r from-emerald-800 via-emerald-900 to-stone-900 text-white p-5 sm:p-6 shrink-0 relative">
+          {/* Header */}
+          <div className="bg-gradient-to-r from-[#1B2A16] to-[#2D332A] text-white p-5 sm:p-6 relative shrink-0">
             <button
               onClick={() => setIsListingModalOpen(false)}
-              className="absolute right-4 top-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-stone-200 hover:text-white transition"
+              className="absolute right-4 top-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-[#E5E2D9] transition cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
-            <div className="flex items-center gap-2 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-1">
+            <div className="flex items-center gap-1.5 text-[#D4A373] text-xs font-bold uppercase tracking-wider mb-1">
               <Camera className="w-4 h-4" />
-              <span>Easy Farmer Photo Listing</span>
+              <span>Easy Direct Listing</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold font-display">Post Fresh Harvest for Direct Sale</h2>
-            <p className="text-stone-300 text-xs mt-0.5">
-              Snap photos of your harvest, set your own fair price, and start selling directly to local families.
+            <h2 className="text-xl sm:text-2xl font-bold font-serif">Post Fresh Produce Directly</h2>
+            <p className="text-xs text-[#E5E2D9] mt-0.5">
+              Take a field photo, set your direct price, and bypass middleman broker fees completely.
             </p>
           </div>
 
-          {/* Form Content */}
-          <form onSubmit={handleSubmit} className="overflow-y-auto p-5 sm:p-6 space-y-6 flex-1">
-            {/* Step 1: Photos Section */}
-            <div className="space-y-3">
+          {/* Body */}
+          <div className="overflow-y-auto p-5 sm:p-6 space-y-6 flex-1 bg-[#F9F7F2]">
+            {/* 1-Click Crop Presets */}
+            <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-stone-800 uppercase tracking-wider flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] flex items-center justify-center font-bold">1</span>
-                  Produce Photos (Direct Camera / Upload)
-                </label>
-                <div className="flex items-center bg-stone-100 p-1 rounded-xl text-xs font-semibold">
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('presets')}
-                    className={`px-3 py-1 rounded-lg transition ${
-                      activeTab === 'presets' ? 'bg-white shadow-sm text-emerald-800' : 'text-stone-600'
-                    }`}
-                  >
-                    ⚡ Quick Photo Presets
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('upload')}
-                    className={`px-3 py-1 rounded-lg transition ${
-                      activeTab === 'upload' ? 'bg-white shadow-sm text-emerald-800' : 'text-stone-600'
-                    }`}
-                  >
-                    📷 Camera & File Upload
-                  </button>
-                </div>
+                <span className="text-xs font-bold text-[#1B2A16] uppercase tracking-wider flex items-center gap-1">
+                  <Sparkles className="w-3.5 h-3.5 text-[#D4A373]" />
+                  ⚡ Quick Auto-Fill Templates:
+                </span>
+                <span className="text-[11px] text-[#7C7A74]">Click to populate fields</span>
               </div>
+              <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                {PRESET_CROPS.map((preset, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => handleApplyPreset(preset)}
+                    className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white hover:bg-[#F5F5F0] text-[#1B2A16] border border-[#E5E2D9] whitespace-nowrap transition cursor-pointer shadow-sm"
+                  >
+                    + {preset.name}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-              {/* Photo Presets Grid */}
-              {activeTab === 'presets' && (
-                <div className="bg-stone-50 p-3.5 rounded-2xl border border-stone-200 space-y-2">
-                  <p className="text-xs text-stone-600">
-                    Click any sample harvest photo to instantly auto-fill realistic crop details:
-                  </p>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    {PHOTO_SAMPLE_PRESETS.map((preset) => (
-                      <button
-                        key={preset.name}
-                        type="button"
-                        onClick={() => handleSelectPreset(preset)}
-                        className={`group relative rounded-xl overflow-hidden border-2 text-left transition p-1.5 bg-white ${
-                          images.includes(preset.url) ? 'border-emerald-600 ring-2 ring-emerald-500/30' : 'border-stone-200 hover:border-emerald-300'
-                        }`}
-                      >
-                        <div className="aspect-square rounded-lg overflow-hidden relative">
-                          <img
-                            src={preset.url}
-                            alt={preset.name}
-                            className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                          />
-                          {images.includes(preset.url) && (
-                            <div className="absolute top-1 right-1 bg-emerald-600 text-white p-1 rounded-full shadow">
-                              <Check className="w-3 h-3" />
-                            </div>
-                          )}
-                        </div>
-                        <p className="text-[11px] font-bold text-stone-800 mt-1 truncate">{preset.name}</p>
-                        <p className="text-[10px] text-emerald-700 font-semibold">₹{preset.defaultPrice}/{preset.defaultUnit}</p>
-                      </button>
-                    ))}
-                  </div>
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {/* Photo Upload Section */}
+              <div className="bg-white p-4 sm:p-5 rounded-[24px] border border-[#E5E2D9] space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-[#1B2A16] uppercase tracking-wider flex items-center gap-1.5">
+                    <Camera className="w-4 h-4 text-[#4A6741]" />
+                    <span>Field & Crop Photos *</span>
+                  </label>
+                  <span className="text-[11px] text-[#7C7A74]">Customers love authentic field shots</span>
                 </div>
-              )}
 
-              {/* Direct Camera / File Upload Box */}
-              {activeTab === 'upload' && (
-                <div
-                  onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
-                  onDragLeave={() => setIsDragging(false)}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setIsDragging(false);
-                    handleFileUpload(e.dataTransfer.files);
-                  }}
-                  className={`border-2 border-dashed rounded-2xl p-6 text-center transition ${
-                    isDragging ? 'border-emerald-600 bg-emerald-50/50' : 'border-stone-300 hover:border-emerald-400 bg-stone-50'
-                  }`}
-                >
+                {/* Upload Actions */}
+                <div className="flex flex-wrap gap-2">
                   <input
                     type="file"
                     ref={fileInputRef}
-                    onChange={(e) => handleFileUpload(e.target.files)}
+                    onChange={handlePhotoUpload}
                     multiple
                     accept="image/*"
-                    capture="environment"
                     className="hidden"
                   />
-                  <div className="flex flex-col items-center gap-2">
-                    <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                      <Camera className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-bold text-stone-800">
-                        Take Live Photo or Upload from Device
-                      </p>
-                      <p className="text-xs text-stone-500 mt-0.5">
-                        JPEG, PNG, WEBP from your phone camera or gallery
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2 mt-2">
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5"
-                      >
-                        <Upload className="w-3.5 h-3.5" />
-                        <span>Choose Photos</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
 
-              {/* Active Selected Images Strip */}
-              {images.length > 0 && (
-                <div className="flex items-center gap-2.5 overflow-x-auto py-1">
-                  {images.map((img, idx) => (
-                    <div key={idx} className="relative group shrink-0 w-20 h-20 rounded-xl overflow-hidden border border-stone-300">
-                      <img src={img} alt="Produce" className="w-full h-full object-cover" />
-                      <button
-                        type="button"
-                        onClick={() => setImages(images.filter((_, i) => i !== idx))}
-                        className="absolute top-1 right-1 bg-red-600 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition shadow"
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </button>
-                    </div>
-                  ))}
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="shrink-0 w-20 h-20 rounded-xl border-2 border-dashed border-stone-300 hover:border-emerald-500 flex flex-col items-center justify-center text-stone-500 hover:text-emerald-700 transition"
+                    className="flex-1 min-w-[140px] bg-[#F5F5F0] hover:bg-white border-2 border-dashed border-[#E5E2D9] hover:border-[#4A6741] text-[#1B2A16] py-3 px-4 rounded-[20px] text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
                   >
-                    <Plus className="w-5 h-5" />
-                    <span className="text-[10px] font-medium mt-0.5">Add more</span>
+                    <Upload className="w-4 h-4 text-[#4A6741]" />
+                    <span>Upload From Device</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleCameraSnap}
+                    className="bg-[#4A6741] hover:bg-[#3d5536] text-white py-3 px-4 rounded-full text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer shadow-md shadow-[#4A674120]"
+                  >
+                    <Camera className="w-4 h-4 text-[#D4A373]" />
+                    <span>Snap Farm Photo</span>
                   </button>
                 </div>
-              )}
-            </div>
 
-            {/* Step 2: Produce Details */}
-            <div className="space-y-4 pt-2 border-t border-stone-200">
-              <label className="text-xs font-bold text-stone-800 uppercase tracking-wider flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] flex items-center justify-center font-bold">2</span>
-                Harvest Details
-              </label>
+                {/* Photo Previews */}
+                <div className="flex items-center gap-2 overflow-x-auto pt-2">
+                  {images.map((img, index) => (
+                    <div key={index} className="relative w-20 h-20 rounded-[18px] overflow-hidden border-2 border-[#E5E2D9] group shrink-0">
+                      <img src={img} alt="" className="w-full h-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() => setImages(images.filter((_, i) => i !== index))}
+                        className="absolute top-1 right-1 bg-black/70 text-white rounded-full p-1 opacity-80 hover:opacity-100 transition"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-stone-700 mb-1">
-                    Produce Name / Variety *
+              {/* Crop Title & Category */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-bold text-[#1B2A16] uppercase tracking-wider mb-1">
+                    Crop / Produce Name *
                   </label>
                   <input
                     type="text"
                     required
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="e.g. Vine-Ripened Desi Country Tomatoes"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm font-medium"
+                    placeholder="e.g. Organic Gala Apples / Fresh Young Broccoli"
+                    className="w-full px-4 py-2.5 rounded-2xl border border-[#E5E2D9] text-xs font-medium bg-white focus:outline-none focus:border-[#4A6741]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-stone-700 mb-1">
-                    Produce Category
+                  <label className="block text-xs font-bold text-[#1B2A16] uppercase tracking-wider mb-1">
+                    Category *
                   </label>
                   <select
                     value={category}
-                    onChange={(e) => setCategory(e.target.value as Category)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm font-medium bg-white"
+                    onChange={(e) => setCategory(e.target.value as any)}
+                    className="w-full px-4 py-2.5 rounded-2xl border border-[#E5E2D9] text-xs font-medium bg-white focus:outline-none focus:border-[#4A6741]"
                   >
-                    <option value="vegetables">🥦 Fresh Vegetables</option>
-                    <option value="fruits">🍎 Fresh Fruits & Orchards</option>
-                    <option value="grains">🌾 Grains, Flours & Millets</option>
-                    <option value="dairy">🥛 Fresh Farm Dairy & Cold Pressed Oils</option>
-                    <option value="herbs">🌿 Fresh Herbs & Spices</option>
-                    <option value="pulses">🫘 Desi Pulses & Lentils</option>
-                    <option value="honey_organics">🍯 Raw Wild Honey & Forest Produce</option>
+                    <option value="vegetables">🥦 Vegetables</option>
+                    <option value="fruits">🍎 Orchard Fruits</option>
+                    <option value="grains">🌾 Grains & Flours</option>
+                    <option value="dairy">🥛 Dairy & Cold Pressed Oils</option>
+                    <option value="herbs">🌿 Herbs & Spices</option>
+                    <option value="honey_organics">🍯 Raw Honey & Organics</option>
                   </select>
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-stone-700 mb-1">
-                  Produce Story / Description
-                </label>
-                <textarea
-                  rows={2}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Describe your soil, harvest timing, water source, and natural flavor notes..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm"
-                />
-              </div>
-
-              {/* Harvest Time & Freshness Badges */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-stone-700 mb-1">
-                    Harvest Timing
-                  </label>
-                  <input
-                    type="text"
-                    value={harvestDate}
-                    onChange={(e) => setHarvestDate(e.target.value)}
-                    placeholder="e.g. Today, 5:30 AM"
-                    className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs font-medium"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-stone-700 mb-1">
-                    Produce Grade
-                  </label>
-                  <select
-                    value={grade}
-                    onChange={(e) => setGrade(e.target.value as any)}
-                    className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs font-medium bg-white"
-                  >
-                    <option value="Grade A+">Grade A+ (Premium Handpicked)</option>
-                    <option value="Export Quality">Export Quality</option>
-                    <option value="Grade A">Grade A</option>
-                    <option value="Farm Fresh Standard">Farm Fresh Standard</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-stone-700 mb-1">
-                    Shelf Life (Days)
-                  </label>
-                  <input
-                    type="number"
-                    value={shelfLifeDays}
-                    onChange={(e) => setShelfLifeDays(Number(e.target.value))}
-                    min={1}
-                    max={365}
-                    className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs font-medium"
-                  />
-                </div>
-              </div>
-
-              {/* Organic & Quick Tag Chips */}
-              <div className="space-y-2">
+              {/* Pricing & Middleman Advantage Calculation */}
+              <div className="bg-white p-4 sm:p-5 rounded-[24px] border border-[#E5E2D9] space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-stone-700">Purity & Farming Badges:</span>
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={isOrganic}
-                      onChange={(e) => setIsOrganic(e.target.checked)}
-                      className="w-4 h-4 accent-emerald-600 rounded"
-                    />
-                    <span className="text-xs font-bold text-emerald-800 flex items-center gap-1">
-                      <Leaf className="w-3.5 h-3.5 text-emerald-600" /> 100% Chemical-Free / Organic
-                    </span>
-                  </label>
+                  <p className="text-xs font-bold text-[#1B2A16] uppercase tracking-wider flex items-center gap-1.5">
+                    <TrendingUp className="w-4 h-4 text-[#4A6741]" />
+                    <span>Transparent Direct Pricing</span>
+                  </p>
+                  <span className="text-[11px] text-[#4A6741] font-bold">100% Goes To You</span>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5">
-                  {[
-                    'Fresh Morning Harvest',
-                    'Zero Pesticide',
-                    'Desi Heirloom',
-                    'Drip-Irrigated',
-                    'Hydroponic',
-                    'Tree-Ripened',
-                    'GI Tagged',
-                    'Stone Milled'
-                  ].map((tag) => (
-                    <button
-                      key={tag}
-                      type="button"
-                      onClick={() => toggleTag(tag)}
-                      className={`text-[11px] font-semibold px-2.5 py-1 rounded-lg border transition ${
-                        tags.includes(tag)
-                          ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
-                          : 'bg-stone-100 text-stone-600 border-stone-200 hover:bg-stone-200'
-                      }`}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-bold text-[#1B2A16] mb-1">
+                      Your Direct Price (₹) *
+                    </label>
+                    <div className="relative">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#7C7A74]">₹</span>
+                      <input
+                        type="number"
+                        required
+                        min="1"
+                        value={pricePerUnit}
+                        onChange={(e) => setPricePerUnit(Number(e.target.value))}
+                        className="w-full pl-7 pr-3 py-2 rounded-xl border border-[#E5E2D9] text-xs font-bold text-[#1B2A16] bg-[#F5F5F0]"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-[#1B2A16] mb-1">
+                      Selling Unit
+                    </label>
+                    <select
+                      value={unit}
+                      onChange={(e) => setUnit(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl border border-[#E5E2D9] text-xs font-semibold bg-[#F5F5F0]"
                     >
-                      {tags.includes(tag) ? '✓ ' : '+ '}
-                      {tag}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
+                      <option value="kg">Per kg</option>
+                      <option value="unit">Per unit / piece</option>
+                      <option value="dozen">Per dozen</option>
+                      <option value="crate (20kg)">Per crate (20kg)</option>
+                      <option value="500g jar">Per 500g jar</option>
+                      <option value="liter">Per liter</option>
+                    </select>
+                  </div>
 
-            {/* Step 3: Fair Price & Middleman Comparison */}
-            <div className="space-y-3 pt-2 border-t border-stone-200">
-              <label className="text-xs font-bold text-stone-800 uppercase tracking-wider flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] flex items-center justify-center font-bold">3</span>
-                Direct Pricing & Middleman Comparison
-              </label>
-
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-emerald-900 mb-1">
-                    Your Direct Price (₹) *
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    min={1}
-                    value={pricePerUnit}
-                    onChange={(e) => setPricePerUnit(e.target.value === '' ? '' : Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border-2 border-emerald-500 bg-emerald-50/40 text-emerald-900 font-bold text-base focus:outline-none"
-                  />
+                  <div>
+                    <label className="block text-[11px] font-bold text-[#1B2A16] mb-1">
+                      Available Stock ({unit})
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      min="1"
+                      value={availableQuantity}
+                      onChange={(e) => setAvailableQuantity(Number(e.target.value))}
+                      className="w-full px-3 py-2 rounded-xl border border-[#E5E2D9] text-xs font-bold text-[#1B2A16] bg-[#F5F5F0]"
+                    />
+                  </div>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-stone-700 mb-1">
-                    Per Unit
-                  </label>
-                  <select
-                    value={unit}
-                    onChange={(e) => setUnit(e.target.value as any)}
-                    className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs font-medium bg-white h-[42px]"
-                  >
-                    <option value="kg">per Kilogram (kg)</option>
-                    <option value="g">per 250g / 500g</option>
-                    <option value="bunch">per Bunch (Gaddi)</option>
-                    <option value="dozen">per Dozen (12 pcs)</option>
-                    <option value="liter">per Liter</option>
-                    <option value="pack">per Jar / Pack</option>
-                    <option value="crate">per Crate / Box</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-stone-700 mb-1">
-                    Available Stock ({unit})
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    min={1}
-                    value={stockQuantity}
-                    onChange={(e) => setStockQuantity(e.target.value === '' ? '' : Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs font-medium h-[42px]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-red-700 mb-1">
-                    Old Mandi Payout (₹)
-                  </label>
-                  <input
-                    type="number"
-                    value={middlemanFarmerPayout}
-                    onChange={(e) => setMiddlemanFarmerPayout(e.target.value === '' ? '' : Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-red-200 bg-red-50/40 text-red-900 text-xs font-medium h-[42px]"
-                    placeholder="Mandi rate"
-                  />
+                {/* Direct Profit Calculation Highlight */}
+                <div className="bg-[#F5F5F0] p-3.5 rounded-[20px] border border-[#E5E2D9] text-xs space-y-1 text-[#2D332A]">
+                  <div className="flex justify-between">
+                    <span>Traditional Mandi Broker Payout:</span>
+                    <span className="text-[#7C7A74] line-through font-mono">₹{Math.round(pricePerUnit * 0.62)}/{unit}</span>
+                  </div>
+                  <div className="flex justify-between font-bold text-[#1B2A16]">
+                    <span>Your Direct Direct Gain:</span>
+                    <span className="text-[#4A6741] font-mono font-extrabold">+₹{estimatedExtraProfitPerUnit}/{unit} more</span>
+                  </div>
+                  <div className="pt-1.5 border-t border-[#E5E2D9] flex justify-between font-extrabold text-[#1B2A16]">
+                    <span>Total Extra Pocket Profit on this batch:</span>
+                    <span className="text-sm font-serif text-[#4A6741]">₹{(estimatedTotalExtraGain || 0).toLocaleString()}</span>
+                  </div>
                 </div>
               </div>
 
-              {/* Instant Gain Pill */}
-              <div className="bg-emerald-50 rounded-xl p-3 border border-emerald-200 flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs text-emerald-900">
-                  <TrendingUp className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>
-                    Your Extra Profit vs Middleman: <strong>+₹{calculatedExtraGainPerUnit > 0 ? calculatedExtraGainPerUnit : 0} / {unit}</strong>
-                  </span>
+              {/* Description & Tags */}
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-xs font-bold text-[#1B2A16] uppercase tracking-wider mb-1">
+                    Harvest & Quality Notes for Customers
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="e.g. Picked freshly at dawn. Rich natural aroma and zero synthetic fertilizers used."
+                    className="w-full px-4 py-2.5 rounded-2xl border border-[#E5E2D9] text-xs font-medium bg-white focus:outline-none focus:border-[#4A6741]"
+                  />
                 </div>
-                <span className="text-[11px] bg-emerald-200 text-emerald-900 px-2.5 py-0.5 rounded-full font-bold">
-                  Zero Broker Commission
-                </span>
-              </div>
-            </div>
 
-            {/* Submit Action */}
-            <div className="pt-4 border-t border-stone-200 flex items-center justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setIsListingModalOpen(false)}
-                className="px-4 py-2.5 rounded-xl border border-stone-300 text-stone-700 hover:bg-stone-100 text-xs font-semibold transition"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-xl shadow-lg shadow-emerald-600/30 text-sm transition flex items-center gap-2"
-              >
-                <span>Publish Harvest Listing 🚀</span>
-              </button>
-            </div>
-          </form>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-[#1B2A16] uppercase tracking-wider mb-1">
+                      Harvest Timestamp
+                    </label>
+                    <input
+                      type="text"
+                      value={harvestDate}
+                      onChange={(e) => setHarvestDate(e.target.value)}
+                      placeholder="e.g. Harvested Today Morning (6:00 AM)"
+                      className="w-full px-4 py-2 rounded-xl border border-[#E5E2D9] text-xs font-medium bg-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#1B2A16] uppercase tracking-wider mb-1">
+                      Farming Method
+                    </label>
+                    <div className="flex items-center gap-3 pt-2">
+                      <label className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={isOrganic}
+                          onChange={(e) => setIsOrganic(e.target.checked)}
+                          className="rounded text-[#4A6741] focus:ring-[#4A6741] w-4 h-4"
+                        />
+                        <span>100% Certified Organic</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="pt-3 flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setIsListingModalOpen(false)}
+                  className="px-5 py-2.5 rounded-full text-xs font-bold text-[#7C7A74] hover:bg-[#E5E2D9]/50 transition cursor-pointer"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="bg-[#4A6741] hover:bg-[#3d5536] text-white font-bold px-8 py-2.5 rounded-full text-xs sm:text-sm shadow-lg shadow-[#4A674120] transition flex items-center gap-2 active:scale-95 cursor-pointer"
+                >
+                  <Sparkles className="w-4 h-4 text-[#D4A373]" />
+                  <span>Publish Direct Harvest</span>
+                </button>
+              </div>
+            </form>
+          </div>
         </motion.div>
       </div>
     </AnimatePresence>

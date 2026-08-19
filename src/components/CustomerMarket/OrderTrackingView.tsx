@@ -17,7 +17,6 @@ import { OrderStatus } from '../../types';
 export const OrderTrackingView: React.FC = () => {
   const { orders, currentUser, setActiveChatFarmer, allFarmers, showNotification } = useApp();
 
-  // Orders placed by this customer (or all orders if demo)
   const myOrders = orders.filter((o) => o.customerId === currentUser.id);
 
   const getStepProgress = (status: OrderStatus) => {
@@ -47,12 +46,12 @@ export const OrderTrackingView: React.FC = () => {
 
   if (myOrders.length === 0) {
     return (
-      <div className="bg-white rounded-3xl border border-stone-200 p-8 text-center space-y-3">
-        <div className="w-14 h-14 rounded-full bg-stone-100 text-stone-400 mx-auto flex items-center justify-center">
-          <Package className="w-7 h-7" />
+      <div className="bg-white rounded-[32px] border border-[#E5E2D9] p-10 text-center space-y-3">
+        <div className="w-16 h-16 rounded-full bg-[#F5F5F0] text-[#7C7A74] mx-auto flex items-center justify-center">
+          <Package className="w-8 h-8" />
         </div>
-        <h4 className="text-base font-bold text-stone-800 font-display">No past orders yet</h4>
-        <p className="text-xs text-stone-500 max-w-sm mx-auto">
+        <h4 className="text-xl font-bold font-serif text-[#1B2A16]">No past orders yet</h4>
+        <p className="text-xs text-[#7C7A74] max-w-sm mx-auto">
           Explore fresh harvests from local farmers and order directly with zero middleman fees.
         </p>
       </div>
@@ -63,11 +62,11 @@ export const OrderTrackingView: React.FC = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold font-display text-stone-900">
+          <h2 className="text-2xl font-bold font-serif text-[#1B2A16]">
             My Direct Farm Orders ({myOrders.length})
           </h2>
-          <p className="text-xs text-stone-500">
-            Track your farm-to-table deliveries and chat with the farmers
+          <p className="text-xs text-[#7C7A74]">
+            Track your farm-to-table deliveries and chat with the growers
           </p>
         </div>
       </div>
@@ -81,38 +80,38 @@ export const OrderTrackingView: React.FC = () => {
           return (
             <div
               key={order.id}
-              className="bg-white rounded-3xl border border-stone-200 shadow-sm overflow-hidden p-5 sm:p-6 space-y-6"
+              className="bg-white rounded-[32px] border border-[#E5E2D9] shadow-sm overflow-hidden p-6 sm:p-7 space-y-6"
             >
               {/* Order Header */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-stone-100">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E5E2D9]">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold bg-stone-100 text-stone-800 px-2.5 py-1 rounded-lg">
+                    <span className="font-mono text-xs font-bold bg-[#F5F5F0] text-[#1B2A16] px-3 py-1 rounded-full border border-[#E5E2D9]">
                       #{order.id}
                     </span>
-                    <span className="text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full capitalize">
+                    <span className="text-xs font-bold text-[#1B2A16] bg-[#4A6741]/20 px-3 py-0.5 rounded-full capitalize">
                       {order.status.replace('_', ' ')}
                     </span>
                   </div>
-                  <p className="text-[11px] text-stone-400 mt-1">
+                  <p className="text-[11px] text-[#7C7A74] mt-1">
                     Placed on {new Date(order.createdAt).toLocaleDateString()} at {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </p>
                 </div>
 
                 <div className="text-right">
-                  <span className="text-xs text-stone-500">Total Paid:</span>
-                  <p className="text-lg font-extrabold text-stone-900 font-display">
+                  <span className="text-xs text-[#7C7A74]">Total Paid:</span>
+                  <p className="text-xl font-bold text-[#1B2A16] font-serif">
                     ₹{order.totalAmount}
                   </p>
-                  <span className="text-[11px] text-emerald-700 font-semibold">
-                    Saved ₹{order.totalSavedVsMarket} vs retail
+                  <span className="text-[11px] text-[#4A6741] font-semibold">
+                    Saved ₹{order.totalSavedVsMarket} vs supermarket
                   </span>
                 </div>
               </div>
 
               {/* Step Timeline */}
               <div className="space-y-2">
-                <p className="text-xs font-bold text-stone-700 uppercase tracking-wider">
+                <p className="text-xs font-bold text-[#1B2A16] uppercase tracking-wider">
                   Live Farm Dispatch Timeline:
                 </p>
                 <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
@@ -123,20 +122,20 @@ export const OrderTrackingView: React.FC = () => {
                     return (
                       <div key={step.num} className="flex flex-col items-center text-center">
                         <div
-                          className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs font-bold transition ${
+                          className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition ${
                             isCompleted
-                              ? 'bg-emerald-600 text-white shadow-sm'
-                              : 'bg-stone-100 text-stone-400'
-                          } ${isCurrent ? 'ring-4 ring-emerald-500/20' : ''}`}
+                              ? 'bg-[#4A6741] text-white shadow-sm'
+                              : 'bg-[#F5F5F0] text-[#7C7A74] border border-[#E5E2D9]'
+                          } ${isCurrent ? 'ring-4 ring-[#4A6741]/20' : ''}`}
                         >
                           {isCompleted ? <CheckCircle2 className="w-4 h-4" /> : step.num}
                         </div>
                         <p className={`text-[10px] sm:text-xs font-bold mt-1.5 line-clamp-1 ${
-                          isCompleted ? 'text-stone-900' : 'text-stone-400'
+                          isCompleted ? 'text-[#1B2A16]' : 'text-[#7C7A74]'
                         }`}>
                           {step.title}
                         </p>
-                        <p className="text-[9px] sm:text-[10px] text-stone-400 hidden sm:block">
+                        <p className="text-[9px] sm:text-[10px] text-[#7C7A74] hidden sm:block">
                           {step.desc}
                         </p>
                       </div>
@@ -149,23 +148,23 @@ export const OrderTrackingView: React.FC = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                 {/* Harvest Items */}
                 <div className="space-y-2">
-                  <p className="text-[11px] font-bold text-stone-500 uppercase tracking-wider">
+                  <p className="text-[11px] font-bold text-[#1B2A16] uppercase tracking-wider">
                     Harvested Produce:
                   </p>
                   {order.items.map((item, idx) => (
-                    <div key={idx} className="flex items-center gap-3 bg-stone-50 p-2.5 rounded-xl border border-stone-100">
+                    <div key={idx} className="flex items-center gap-3 bg-[#F5F5F0] p-3 rounded-[20px] border border-[#E5E2D9]">
                       <img
                         src={item.image}
                         alt={item.title}
-                        className="w-10 h-10 rounded-lg object-cover border border-stone-200 shrink-0"
+                        className="w-11 h-11 rounded-[14px] object-cover border border-[#E5E2D9] shrink-0"
                       />
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-bold text-stone-800 truncate">{item.title}</p>
-                        <p className="text-[11px] text-stone-500">
+                        <p className="text-xs font-bold text-[#1B2A16] truncate">{item.title}</p>
+                        <p className="text-[11px] text-[#7C7A74]">
                           {item.quantity} {item.unit} • {item.farmName}
                         </p>
                       </div>
-                      <span className="text-xs font-bold text-stone-900">
+                      <span className="text-xs font-serif font-bold text-[#1B2A16]">
                         ₹{item.pricePerUnit * item.quantity}
                       </span>
                     </div>
@@ -173,13 +172,13 @@ export const OrderTrackingView: React.FC = () => {
                 </div>
 
                 {/* Farmer Contact & Delivery Info */}
-                <div className="bg-stone-50 p-3.5 rounded-2xl border border-stone-100 text-xs space-y-2.5">
+                <div className="bg-[#F5F5F0] p-4 rounded-[24px] border border-[#E5E2D9] text-xs space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-stone-700">Direct Farmer Support:</span>
+                    <span className="font-bold text-[#1B2A16]">Direct Farmer Support:</span>
                     {farmerObj && (
                       <button
                         onClick={() => setActiveChatFarmer(farmerObj)}
-                        className="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-3 py-1 rounded-xl transition flex items-center gap-1 shadow-sm"
+                        className="bg-[#4A6741] hover:bg-[#3d5536] text-white text-[11px] font-bold px-3.5 py-1.5 rounded-full transition flex items-center gap-1 shadow-sm cursor-pointer"
                       >
                         <MessageSquare className="w-3 h-3" />
                         <span>Chat {farmerObj.name}</span>
@@ -187,14 +186,14 @@ export const OrderTrackingView: React.FC = () => {
                     )}
                   </div>
 
-                  <div className="flex items-start gap-2 text-stone-600">
-                    <MapPin className="w-3.5 h-3.5 text-stone-400 mt-0.5 shrink-0" />
-                    <span>Delivering to: <strong className="text-stone-800">{order.deliveryAddress}</strong></span>
+                  <div className="flex items-start gap-2 text-[#2D332A]">
+                    <MapPin className="w-4 h-4 text-[#D4A373] mt-0.5 shrink-0" />
+                    <span>Delivering to: <strong className="text-[#1B2A16]">{order.deliveryAddress}</strong></span>
                   </div>
 
-                  <div className="flex items-center gap-2 text-stone-600">
-                    <Clock className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                    <span>Slot: <strong className="text-stone-800">{order.slot}</strong></span>
+                  <div className="flex items-center gap-2 text-[#2D332A]">
+                    <Clock className="w-4 h-4 text-[#4A6741] shrink-0" />
+                    <span>Slot: <strong className="text-[#1B2A16]">{order.slot}</strong></span>
                   </div>
                 </div>
               </div>

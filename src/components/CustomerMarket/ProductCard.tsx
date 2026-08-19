@@ -1,16 +1,14 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { 
-  Sparkles, 
-  MapPin, 
   Leaf, 
+  MapPin, 
   Clock, 
-  ShoppingBag, 
-  Check, 
   Plus, 
-  Minus, 
-  Star,
+  ShoppingBag, 
+  Star, 
+  Sparkles, 
   ShieldCheck,
-  TrendingDown
+  Check
 } from 'lucide-react';
 import { Product } from '../../types';
 import { useApp } from '../../context/AppContext';
@@ -20,194 +18,121 @@ interface ProductCardProps {
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
-  const { 
-    addToCart, 
-    cart, 
-    updateCartQuantity, 
-    setSelectedProductForDetail,
-    currentUser 
-  } = useApp();
+  const { addToCart, setSelectedProductForDetail, cart } = useApp();
 
-  const [quantity, setQuantity] = useState(1);
-
-  const cartItem = cart.find((item) => item.product.id === product.id);
-  const isInCart = Boolean(cartItem);
-
-  const savingsVsSupermarket = Math.max(0, product.marketMiddlemanPrice - product.pricePerUnit);
-  const savingsPercent = product.marketMiddlemanPrice > 0 
-    ? Math.round((savingsVsSupermarket / product.marketMiddlemanPrice) * 100) 
-    : 0;
-
-  const handleAddToCart = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    addToCart(product, quantity);
-  };
+  const inCart = cart.find((i) => i.product.id === product.id);
+  const savingsVsRetail = Math.max(0, product.marketMiddlemanPrice - product.pricePerUnit);
 
   return (
-    <div
-      onClick={() => setSelectedProductForDetail(product)}
-      className="group bg-white rounded-2xl sm:rounded-3xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-xl hover:border-emerald-400 transition-all duration-300 flex flex-col justify-between cursor-pointer"
-    >
-      <div>
-        {/* Photo Container */}
-        <div className="relative aspect-[4/3] bg-stone-100 overflow-hidden">
+    <div className="bg-white p-4 sm:p-5 rounded-[32px] border border-[#E5E2D9] flex flex-col justify-between shadow-sm hover:shadow-md transition-all group">
+      <div className="space-y-3.5">
+        {/* Image Container with Badges */}
+        <div
+          onClick={() => setSelectedProductForDetail(product)}
+          className="relative aspect-[4/3] bg-[#F5F5F0] rounded-[24px] overflow-hidden border border-[#E5E2D9]/60 cursor-pointer"
+        >
           <img
             src={product.images[0]}
             alt={product.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
           />
 
-          {/* Top Badges */}
-          <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5 z-10">
+          {/* Top badging */}
+          <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
             {product.isOrganic && (
-              <span className="bg-emerald-700/90 backdrop-blur-md text-white text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1">
-                <Leaf className="w-3 h-3 text-emerald-300" />
-                Organic
+              <span className="bg-[#4A6741] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-sm flex items-center gap-1">
+                <Leaf className="w-2.5 h-2.5" /> Organic
               </span>
             )}
-            <span className="bg-stone-900/80 backdrop-blur-md text-stone-200 text-[10px] font-semibold px-2 py-1 rounded-full">
-              {product.grade}
+            <span className="bg-[#1B2A16]/85 backdrop-blur-md text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+              {product.grade.split(' ')[0]}
             </span>
           </div>
 
-          {/* Supermarket Savings Tag */}
-          {savingsPercent > 0 && (
-            <div className="absolute top-3 right-3 bg-amber-500 text-stone-950 font-extrabold text-[11px] px-2.5 py-1 rounded-full shadow-md flex items-center gap-1">
-              <TrendingDown className="w-3 h-3" />
-              Save {savingsPercent}% vs Retail
+          {/* Savings vs Supermarket broker markup */}
+          {savingsVsRetail > 0 && (
+            <div className="absolute bottom-2.5 right-2.5 bg-[#1B2A16]/85 backdrop-blur-md text-[#D4A373] text-[10px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
+              <Sparkles className="w-3 h-3 text-[#D4A373]" />
+              Save ₹{savingsVsRetail}/{product.unit}
             </div>
           )}
-
-          {/* Harvest Timing Pill */}
-          <div className="absolute bottom-3 left-3 bg-stone-900/85 backdrop-blur-md text-emerald-300 text-[11px] font-semibold px-2.5 py-1 rounded-xl flex items-center gap-1.5 shadow">
-            <Clock className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="truncate">{product.harvestDate}</span>
-          </div>
         </div>
 
-        {/* Content Body */}
-        <div className="p-4 sm:p-5 space-y-3">
-          {/* Farm Origin & Distance */}
-          <div className="flex items-center justify-between text-xs text-stone-500">
-            <div className="flex items-center gap-1.5 truncate">
-              <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span className="font-semibold text-stone-700 truncate">{product.farmName}</span>
-            </div>
-            <span className="shrink-0 text-[11px] font-medium text-stone-400">
-              {product.distanceKm} km away
+        {/* Product Details */}
+        <div className="space-y-1.5">
+          {/* Farm Name & Distance */}
+          <div className="flex items-center justify-between text-[11px] text-[#7C7A74]">
+            <span className="font-semibold text-[#4A6741] truncate max-w-[140px]">
+              {product.farmName}
+            </span>
+            <span className="flex items-center gap-0.5 shrink-0">
+              <MapPin className="w-3 h-3 text-[#D4A373]" /> {product.distanceKm} km away
             </span>
           </div>
 
-          {/* Title & Description */}
-          <div>
-            <h3 className="font-bold text-stone-900 text-base sm:text-lg group-hover:text-emerald-800 transition line-clamp-1">
-              {product.title}
-            </h3>
-            <p className="text-xs text-stone-500 line-clamp-2 mt-0.5 leading-relaxed">
-              {product.description}
-            </p>
+          {/* Title */}
+          <h3
+            onClick={() => setSelectedProductForDetail(product)}
+            className="text-base font-bold font-serif text-[#1B2A16] group-hover:text-[#4A6741] transition line-clamp-1 cursor-pointer"
+          >
+            {product.title}
+          </h3>
+
+          {/* Harvest Timing */}
+          <div className="flex items-center gap-1 text-[11px] text-[#7C7A74]">
+            <Clock className="w-3 h-3 text-[#4A6741] shrink-0" />
+            <span className="truncate">{product.harvestDate}</span>
           </div>
 
           {/* Farmer & Rating */}
-          <div className="flex items-center justify-between text-xs pt-1 border-t border-stone-100">
-            <span className="text-stone-600">
-              Grown by <strong className="text-stone-800">{product.farmerName}</strong>
+          <div className="flex items-center justify-between pt-1 text-xs">
+            <span className="text-xs text-[#7C7A74]">
+              Grown by <strong className="text-[#1B2A16]">{product.farmerName}</strong>
             </span>
-            <div className="flex items-center gap-1 text-amber-600 font-bold">
-              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+            <div className="flex items-center gap-1 text-[#1B2A16] font-bold text-xs">
+              <Star className="w-3 h-3 fill-[#D4A373] text-[#D4A373]" />
               <span>{product.rating}</span>
-              <span className="text-stone-400 font-normal">({product.reviewsCount})</span>
-            </div>
-          </div>
-
-          {/* Price Matrix Comparison Pill */}
-          <div className="bg-stone-50 rounded-xl p-2.5 border border-stone-200/80 space-y-1">
-            <div className="flex items-baseline justify-between">
-              <div>
-                <span className="text-xl sm:text-2xl font-extrabold text-stone-900 font-display">
-                  ₹{product.pricePerUnit}
-                </span>
-                <span className="text-xs font-semibold text-stone-500 ml-1">
-                  /{product.unit}
-                </span>
-              </div>
-              <div className="text-right">
-                <span className="text-xs text-stone-400 line-through">
-                  ₹{product.marketMiddlemanPrice}
-                </span>
-                <span className="text-[10px] text-stone-500 block">supermarket rate</span>
-              </div>
-            </div>
-
-            <div className="text-[10px] text-emerald-800 font-bold flex items-center justify-between pt-1 border-t border-stone-200">
-              <span className="flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-emerald-600" /> Farmer receives 100%
-              </span>
-              <span>Save ₹{savingsVsSupermarket}/{product.unit}</span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Card Footer Actions */}
-      <div className="p-4 sm:p-5 pt-0">
-        {isInCart ? (
-          <div 
-            onClick={(e) => e.stopPropagation()} 
-            className="flex items-center justify-between bg-emerald-50 border border-emerald-300 rounded-xl p-1"
-          >
-            <button
-              onClick={() => updateCartQuantity(product.id, cartItem!.quantity - 1)}
-              className="w-8 h-8 rounded-lg bg-white text-emerald-800 flex items-center justify-center font-bold shadow-sm hover:bg-stone-100 transition"
-            >
-              <Minus className="w-3.5 h-3.5" />
-            </button>
-            <span className="text-xs font-bold text-emerald-950">
-              {cartItem!.quantity} {product.unit} in basket
+      {/* Price & Purchase Footer */}
+      <div className="pt-3 mt-3 border-t border-[#E5E2D9] flex items-center justify-between gap-2">
+        <div>
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-lg font-bold font-serif text-[#1B2A16]">
+              ₹{product.pricePerUnit}
             </span>
-            <button
-              onClick={() => updateCartQuantity(product.id, cartItem!.quantity + 1)}
-              className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold shadow-sm hover:bg-emerald-700 transition"
-            >
-              <Plus className="w-3.5 h-3.5" />
-            </button>
+            <span className="text-xs text-[#7C7A74] font-medium">
+              /{product.unit}
+            </span>
           </div>
-        ) : (
-          <div className="flex items-center gap-2">
-            {/* Quantity Selector */}
-            <div 
-              onClick={(e) => e.stopPropagation()} 
-              className="flex items-center bg-stone-100 rounded-xl px-2 py-1.5 border border-stone-200"
-            >
-              <button
-                type="button"
-                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                className="text-stone-500 hover:text-stone-900 p-0.5"
-              >
-                <Minus className="w-3 h-3" />
-              </button>
-              <span className="px-2 text-xs font-bold text-stone-800 min-w-[20px] text-center">
-                {quantity}
-              </span>
-              <button
-                type="button"
-                onClick={() => setQuantity((q) => q + 1)}
-                className="text-stone-500 hover:text-stone-900 p-0.5"
-              >
-                <Plus className="w-3 h-3" />
-              </button>
-            </div>
+          <div className="text-[10px] text-[#7C7A74] line-through">
+            ₹{product.marketMiddlemanPrice}
+          </div>
+        </div>
 
-            {/* Add to Cart Button */}
-            <button
-              onClick={handleAddToCart}
-              className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-3 rounded-xl text-xs sm:text-sm shadow-sm transition active:scale-95 flex items-center justify-center gap-1.5"
-            >
-              <ShoppingBag className="w-4 h-4" />
-              <span>Add Direct</span>
-            </button>
-          </div>
-        )}
+        <button
+          onClick={() => addToCart(product, 1)}
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition shadow-sm cursor-pointer ${
+            inCart
+              ? 'bg-[#1B2A16] text-[#D4A373]'
+              : 'bg-[#4A6741] hover:bg-[#3d5536] text-white shadow-[#4A674120]'
+          }`}
+        >
+          {inCart ? (
+            <>
+              <Check className="w-3.5 h-3.5" />
+              <span>In Basket ({inCart.quantity})</span>
+            </>
+          ) : (
+            <>
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add</span>
+            </>
+          )}
+        </button>
       </div>
     </div>
   );

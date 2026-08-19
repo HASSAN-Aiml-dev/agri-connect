@@ -1,171 +1,161 @@
 import React from 'react';
 import { 
-  ResponsiveContainer, 
+  TrendingUp, 
+  DollarSign, 
+  Users, 
+  ArrowUpRight, 
+  Sparkles, 
+  Leaf, 
+  Calendar,
+  Layers
+} from 'lucide-react';
+import { 
   BarChart, 
   Bar, 
   XAxis, 
   YAxis, 
   Tooltip, 
+  ResponsiveContainer, 
   Legend, 
-  CartesianGrid,
-  AreaChart,
-  Area
+  CartesianGrid 
 } from 'recharts';
-import { TrendingUp, DollarSign, Users, Package, Award, Sparkles } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
 export const FarmerAnalytics: React.FC = () => {
-  const { farmerStats, currentUser, products } = useApp();
+  const { currentUser, products, totalFarmerExtraIncome, setIsProfitCalcOpen } = useApp();
 
-  const farmerId = currentUser.role === 'farmer' ? currentUser.id : 'farmer_ramesh';
-  const myProducts = products.filter((p) => p.farmerId === farmerId);
+  const myProducts = products.filter((p) => p.farmerId === currentUser.id);
 
-  // Comparison data for Direct vs Wholesale Mandi
-  const revenueComparisonData = [
-    { name: 'Mon', DirectFarmerEarnings: 4200, WholesaleMandiPayout: 1900 },
-    { name: 'Tue', DirectFarmerEarnings: 5800, WholesaleMandiPayout: 2500 },
-    { name: 'Wed', DirectFarmerEarnings: 6900, WholesaleMandiPayout: 3100 },
-    { name: 'Thu', DirectFarmerEarnings: 5400, WholesaleMandiPayout: 2400 },
-    { name: 'Fri', DirectFarmerEarnings: 8200, WholesaleMandiPayout: 3600 },
-    { name: 'Sat', DirectFarmerEarnings: 11500, WholesaleMandiPayout: 5100 },
-    { name: 'Sun', DirectFarmerEarnings: 12400, WholesaleMandiPayout: 5400 }
-  ];
+  // Comparison data per crop: Direct KisanDirect Revenue vs Traditional Mandi Broker Payout
+  const comparisonData = myProducts.map((p) => {
+    const qty = p.availableQuantity || 100;
+    const directRevenue = p.pricePerUnit * qty;
+    const mandiRevenue = p.middlemanFarmerPayout * qty;
+    const middlemanCutSaved = directRevenue - mandiRevenue;
 
-  const cropPerformanceData = myProducts.map((p) => ({
-    name: p.title.split(' ')[0] + ' ' + (p.title.split(' ')[1] || ''),
-    DirectPrice: p.pricePerUnit,
-    MandiPayout: p.middlemanFarmerPayout,
-    StockSold: p.stockQuantity - p.availableQuantity
-  }));
+    return {
+      name: p.title.split(' ')[0] + ' ' + (p.title.split(' ')[1] || ''),
+      directPrice: p.pricePerUnit,
+      mandiPrice: p.middlemanFarmerPayout,
+      directTotal: directRevenue,
+      mandiTotal: mandiRevenue,
+      extraGain: middlemanCutSaved
+    };
+  });
+
+  const totalDirectPotential = comparisonData.reduce((s, i) => s + (i.directTotal || 0), 0);
+  const totalMandiPotential = comparisonData.reduce((s, i) => s + (i.mandiTotal || 0), 0);
+  const totalExtraIncome = totalDirectPotential - totalMandiPotential;
+  const percentageIncrease = totalMandiPotential > 0 ? Math.round((totalExtraIncome / totalMandiPotential) * 100) : 48;
 
   return (
     <div className="space-y-6">
-      {/* Top Stat Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-stone-500 text-xs font-semibold">
-            <span>Direct Harvest Sales</span>
-            <div className="p-1.5 bg-emerald-100 text-emerald-700 rounded-lg">
-              <TrendingUp className="w-4 h-4" />
+      {/* Top 3 Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        {/* Total Direct Earnings */}
+        <div className="bg-[#1B2A16] text-white p-8 rounded-[32px] relative overflow-hidden border border-[#E5E2D9]/30">
+          <span className="text-[#D4A373] uppercase tracking-widest text-[10px] font-bold">
+            Total Direct Harvest Value
+          </span>
+          <div className="text-4xl font-serif font-light mt-1 text-white">
+            ₹{(totalDirectPotential || 0).toLocaleString()}
+          </div>
+          <div className="mt-4 flex items-center gap-2">
+            <div className="bg-[#4A6741] text-white px-2.5 py-1 rounded-full text-xs font-bold">
+              +{percentageIncrease}% vs mandi
             </div>
           </div>
-          <p className="text-2xl font-bold font-display text-stone-900">
-            ₹{farmerStats.totalRevenue.toLocaleString()}
-          </p>
-          <p className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
-            <span>+38.4%</span> higher than wholesale market
+          <div className="mt-6 pt-6 border-t border-white/10 text-xs text-[#E5E2D9] leading-relaxed">
+            By eliminating middlemen, you keep <span className="text-white font-bold">100% of the produce value</span> directly in your bank.
+          </div>
+        </div>
+
+        {/* Extra Profit Retained */}
+        <div className="bg-white p-6 rounded-[32px] border border-[#E5E2D9] space-y-2 flex flex-col justify-between shadow-sm">
+          <div>
+            <div className="flex items-center justify-between text-xs font-bold text-[#7C7A74] uppercase">
+              <span>Extra Retained Profit</span>
+              <Sparkles className="w-4 h-4 text-[#D4A373]" />
+            </div>
+            <p className="text-3xl font-serif font-bold text-[#4A6741] mt-2">
+              +₹{(totalExtraIncome || 0).toLocaleString()}
+            </p>
+          </div>
+          <p className="text-xs text-[#7C7A74] leading-relaxed pt-2 border-t border-[#E5E2D9]">
+            Commission and broker agent cuts eliminated entirely on your listings.
           </p>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-emerald-300 shadow-sm space-y-1 bg-emerald-50/40">
-          <div className="flex items-center justify-between text-emerald-800 text-xs font-semibold">
-            <span>Middleman Margin Saved</span>
-            <div className="p-1.5 bg-emerald-600 text-white rounded-lg">
-              <Sparkles className="w-4 h-4" />
+        {/* Direct Buyers Connected */}
+        <div className="bg-white p-6 rounded-[32px] border border-[#E5E2D9] space-y-2 flex flex-col justify-between shadow-sm">
+          <div>
+            <div className="flex items-center justify-between text-xs font-bold text-[#7C7A74] uppercase">
+              <span>Direct Consumers</span>
+              <Users className="w-4 h-4 text-[#4A6741]" />
             </div>
+            <p className="text-3xl font-serif font-bold text-[#1B2A16] mt-2">
+              142 Families
+            </p>
           </div>
-          <p className="text-2xl font-bold font-display text-emerald-900">
-            ₹{farmerStats.middlemanMarginSaved.toLocaleString()}
-          </p>
-          <p className="text-[11px] text-emerald-700 font-semibold">
-            Retained directly in your family fund
-          </p>
-        </div>
-
-        <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-stone-500 text-xs font-semibold">
-            <span>Total Orders Fulfilled</span>
-            <div className="p-1.5 bg-blue-100 text-blue-700 rounded-lg">
-              <Package className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-2xl font-bold font-display text-stone-900">
-            {farmerStats.totalOrdersCount} Orders
-          </p>
-          <p className="text-[11px] text-stone-500">
-            100% 5-star customer ratings
-          </p>
-        </div>
-
-        <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-stone-500 text-xs font-semibold">
-            <span>Customer Families Reached</span>
-            <div className="p-1.5 bg-amber-100 text-amber-700 rounded-lg">
-              <Users className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-2xl font-bold font-display text-stone-900">
-            {farmerStats.totalCustomersReached} Regulars
-          </p>
-          <p className="text-[11px] text-amber-700 font-semibold">
-            Subscribed to weekly harvest baskets
+          <p className="text-xs text-[#7C7A74] leading-relaxed pt-2 border-t border-[#E5E2D9]">
+            Direct regular subscriptions from local households in your delivery radius.
           </p>
         </div>
       </div>
 
-      {/* Direct vs Mandi Comparison Chart */}
-      <div className="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm space-y-4">
+      {/* Main Bar Chart: Direct Rate vs Mandi Rate Comparison */}
+      <div className="bg-white p-6 sm:p-8 rounded-[32px] border border-[#E5E2D9] space-y-6 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h4 className="text-sm font-bold text-stone-900 font-display">
-              Weekly Revenue Breakdown: Direct Selling vs Wholesale Mandi
+            <h4 className="text-xl font-bold font-serif text-[#1B2A16]">
+              Payout Comparison: Direct Platform vs Mandi Middleman (₹/kg)
             </h4>
-            <p className="text-xs text-stone-500">
-              Green line represents your actual earnings on KisanDirect compared to old wholesale payouts.
+            <p className="text-xs text-[#7C7A74]">
+              Visual breakdown of income comparison across all your current harvest crops
             </p>
           </div>
-          <span className="text-xs bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-xl">
-            ~2.3x Income Multiplier
-          </span>
+          <button
+            onClick={() => setIsProfitCalcOpen(true)}
+            className="text-xs font-bold text-[#4A6741] hover:underline"
+          >
+            Launch Interactive Profit Calculator →
+          </button>
         </div>
 
-        <div className="h-64 w-full">
+        <div className="h-72 w-full pt-2">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={revenueComparisonData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-              <defs>
-                <linearGradient id="colorDirect" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#059669" stopOpacity={0.4} />
-                  <stop offset="95%" stopColor="#059669" stopOpacity={0} />
-                </linearGradient>
-                <linearGradient id="colorMandi" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#9ca3af" stopOpacity={0.2} />
-                  <stop offset="95%" stopColor="#9ca3af" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-              <XAxis dataKey="name" stroke="#64748b" fontSize={11} />
-              <YAxis stroke="#64748b" fontSize={11} />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: '#1c1917',
-                  borderRadius: '12px',
-                  color: '#fff',
-                  border: 'none',
-                  fontSize: '12px'
-                }}
-                formatter={(value: number) => [`₹${value.toLocaleString()}`, '']}
+            <BarChart data={comparisonData} margin={{ top: 10, right: 10, left: -10, bottom: 20 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#E5E2D9" vertical={false} />
+              <XAxis 
+                dataKey="name" 
+                tick={{ fill: '#7C7A74', fontSize: 11 }} 
+                stroke="#E5E2D9"
               />
-              <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }} />
-              <Area
-                type="monotone"
-                dataKey="DirectFarmerEarnings"
-                name="Direct KisanDirect Earnings (₹)"
-                stroke="#059669"
-                strokeWidth={2.5}
-                fillOpacity={1}
-                fill="url(#colorDirect)"
+              <YAxis 
+                tick={{ fill: '#7C7A74', fontSize: 11 }} 
+                stroke="#E5E2D9" 
+                unit="₹"
               />
-              <Area
-                type="monotone"
-                dataKey="WholesaleMandiPayout"
-                name="Traditional Mandi Payout (₹)"
-                stroke="#9ca3af"
-                strokeWidth={1.5}
-                strokeDasharray="4 4"
-                fillOpacity={1}
-                fill="url(#colorMandi)"
+              <Tooltip 
+                formatter={(val: number) => [`₹${val}`, '']}
+                contentStyle={{ backgroundColor: '#1B2A16', borderRadius: '16px', color: '#fff', border: '1px solid #E5E2D9' }}
               />
-            </AreaChart>
+              <Legend 
+                wrapperStyle={{ paddingTop: '10px' }} 
+              />
+              <Bar 
+                dataKey="directPrice" 
+                name="Your Direct Price (₹)" 
+                fill="#4A6741" 
+                radius={[8, 8, 0, 0]} 
+              />
+              <Bar 
+                dataKey="mandiPrice" 
+                name="Mandi Broker Payout (₹)" 
+                fill="#D4A373" 
+                radius={[8, 8, 0, 0]} 
+              />
+            </BarChart>
           </ResponsiveContainer>
         </div>
       </div>

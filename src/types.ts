@@ -37,6 +37,8 @@ export interface User {
   farmDetails?: FarmDetails;
 }
 
+export type ProductGrade = 'Grade A+' | 'Grade A' | 'Export Quality' | 'Farm Fresh Standard' | 'Grade A+ (Premium Export)';
+
 export interface Product {
   id: string;
   farmerId: string;

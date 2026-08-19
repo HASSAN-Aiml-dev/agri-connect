@@ -56,22 +56,22 @@ export const CartDrawer: React.FC = () => {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-              className="w-screen max-w-md bg-white shadow-2xl flex flex-col justify-between"
+              className="w-screen max-w-md bg-[#F9F7F2] shadow-2xl flex flex-col justify-between border-l border-[#E5E2D9]"
             >
               {/* Drawer Header */}
-              <div className="p-5 border-b border-stone-200 flex items-center justify-between bg-stone-50">
-                <div className="flex items-center gap-2">
-                  <div className="p-2 bg-emerald-100 text-emerald-800 rounded-xl">
+              <div className="p-5 border-b border-[#E5E2D9] flex items-center justify-between bg-white">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-[#4A6741] flex items-center justify-center text-white">
                     <ShoppingBag className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-base font-bold text-stone-900 font-display">Farm Harvest Basket</h2>
-                    <p className="text-xs text-stone-500">{cart.length} unique farm items</p>
+                    <h2 className="text-lg font-bold text-[#1B2A16] font-serif">Farm Harvest Basket</h2>
+                    <p className="text-xs text-[#7C7A74]">{cart.length} direct farm items</p>
                   </div>
                 </div>
                 <button
                   onClick={() => setIsCartOpen(false)}
-                  className="p-1.5 rounded-full hover:bg-stone-200 text-stone-500 transition"
+                  className="p-2 rounded-full hover:bg-[#F5F5F0] text-[#7C7A74] transition cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -81,60 +81,60 @@ export const CartDrawer: React.FC = () => {
               <div className="overflow-y-auto p-5 space-y-4 flex-1">
                 {cart.length === 0 ? (
                   <div className="text-center py-16 space-y-3">
-                    <div className="w-16 h-16 rounded-full bg-stone-100 text-stone-400 mx-auto flex items-center justify-center">
+                    <div className="w-16 h-16 rounded-full bg-[#F5F5F0] text-[#7C7A74] mx-auto flex items-center justify-center">
                       <ShoppingBag className="w-8 h-8" />
                     </div>
-                    <p className="text-sm font-bold text-stone-800">Your basket is empty</p>
-                    <p className="text-xs text-stone-500 max-w-xs mx-auto">
+                    <p className="text-sm font-bold text-[#1B2A16] font-serif">Your basket is empty</p>
+                    <p className="text-xs text-[#7C7A74] max-w-xs mx-auto">
                       Explore fresh produce harvested directly by local farmers with zero broker cuts!
                     </p>
                   </div>
                 ) : (
                   <>
                     {/* Impact Callout Banner */}
-                    <div className="bg-emerald-50 rounded-2xl p-3.5 border border-emerald-200 flex items-center gap-3">
-                      <Sparkles className="w-5 h-5 text-emerald-600 shrink-0" />
-                      <div className="text-xs text-emerald-950 leading-tight">
-                        You are saving <strong className="text-emerald-800 font-bold">₹{totalSavedVsMarket}</strong> on this order while farmers get <strong className="text-emerald-800 font-bold">100% fair pay</strong>!
+                    <div className="bg-white rounded-[24px] p-4 border border-[#E5E2D9] flex items-center gap-3 shadow-sm">
+                      <Sparkles className="w-5 h-5 text-[#D4A373] shrink-0" />
+                      <div className="text-xs text-[#2D332A] leading-tight">
+                        You are saving <strong className="text-[#4A6741] font-bold">₹{totalSavedVsMarket}</strong> on this order while farmers get <strong className="text-[#4A6741] font-bold">100% fair payout</strong>!
                       </div>
                     </div>
 
                     {/* Delivery Option Toggle */}
                     <div className="space-y-2">
-                      <label className="text-xs font-bold text-stone-700 uppercase tracking-wider">
+                      <label className="text-xs font-bold text-[#1B2A16] uppercase tracking-wider">
                         Fulfillment Option:
                       </label>
                       <div className="grid grid-cols-2 gap-2">
                         <button
                           type="button"
                           onClick={() => setDeliveryType('home_delivery')}
-                          className={`p-3 rounded-2xl border text-left text-xs transition flex flex-col justify-between ${
+                          className={`p-3.5 rounded-[20px] border text-left text-xs transition flex flex-col justify-between cursor-pointer ${
                             deliveryType === 'home_delivery'
-                              ? 'border-emerald-600 bg-emerald-50/50 font-bold text-emerald-900 ring-2 ring-emerald-500/20'
-                              : 'border-stone-200 text-stone-600 hover:bg-stone-50'
+                              ? 'border-[#4A6741] bg-white font-bold text-[#1B2A16] ring-2 ring-[#4A6741]/20'
+                              : 'border-[#E5E2D9] bg-[#F5F5F0] text-[#7C7A74] hover:bg-white'
                           }`}
                         >
                           <div className="flex items-center gap-1.5 mb-1">
-                            <Truck className="w-4 h-4 text-emerald-600" />
+                            <Truck className="w-4 h-4 text-[#4A6741]" />
                             <span>Home Delivery</span>
                           </div>
-                          <span className="text-[11px] text-stone-500 font-normal">Direct Farm Van (₹35)</span>
+                          <span className="text-[11px] text-[#7C7A74] font-normal">Direct Farm Van (₹35)</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => setDeliveryType('farm_pickup')}
-                          className={`p-3 rounded-2xl border text-left text-xs transition flex flex-col justify-between ${
+                          className={`p-3.5 rounded-[20px] border text-left text-xs transition flex flex-col justify-between cursor-pointer ${
                             deliveryType === 'farm_pickup'
-                              ? 'border-emerald-600 bg-emerald-50/50 font-bold text-emerald-900 ring-2 ring-emerald-500/20'
-                              : 'border-stone-200 text-stone-600 hover:bg-stone-50'
+                              ? 'border-[#4A6741] bg-white font-bold text-[#1B2A16] ring-2 ring-[#4A6741]/20'
+                              : 'border-[#E5E2D9] bg-[#F5F5F0] text-[#7C7A74] hover:bg-white'
                           }`}
                         >
                           <div className="flex items-center gap-1.5 mb-1">
-                            <Store className="w-4 h-4 text-emerald-600" />
+                            <Store className="w-4 h-4 text-[#4A6741]" />
                             <span>Farm Gate Pickup</span>
                           </div>
-                          <span className="text-[11px] text-emerald-700 font-bold">FREE • Meet Farmer</span>
+                          <span className="text-[11px] text-[#4A6741] font-bold">FREE • Meet Farmer</span>
                         </button>
                       </div>
                     </div>
@@ -144,23 +144,23 @@ export const CartDrawer: React.FC = () => {
                       {cart.map((item) => (
                         <div
                           key={item.product.id}
-                          className="flex items-center gap-3 bg-stone-50 p-3 rounded-2xl border border-stone-200/80"
+                          className="flex items-center gap-3 bg-white p-3.5 rounded-[24px] border border-[#E5E2D9] shadow-sm"
                         >
                           <img
                             src={item.product.images[0]}
                             alt={item.product.title}
-                            className="w-14 h-14 rounded-xl object-cover border border-stone-200 shrink-0"
+                            className="w-14 h-14 rounded-[16px] object-cover border border-[#E5E2D9] shrink-0"
                           />
                           <div className="flex-1 min-w-0">
-                            <h4 className="text-xs font-bold text-stone-900 truncate">
+                            <h4 className="text-xs font-bold text-[#1B2A16] font-serif truncate">
                               {item.product.title}
                             </h4>
-                            <p className="text-[11px] text-stone-500 truncate">
+                            <p className="text-[11px] text-[#7C7A74] truncate">
                               Grown by {item.product.farmerName}
                             </p>
-                            <p className="text-xs font-extrabold text-emerald-800 mt-0.5">
+                            <p className="text-xs font-bold text-[#4A6741] mt-0.5">
                               ₹{item.product.pricePerUnit * item.quantity}
-                              <span className="text-[10px] text-stone-400 font-normal ml-1">
+                              <span className="text-[10px] text-[#7C7A74] font-normal ml-1">
                                 (₹{item.product.pricePerUnit}/{item.product.unit})
                               </span>
                             </p>
@@ -170,23 +170,23 @@ export const CartDrawer: React.FC = () => {
                           <div className="flex flex-col items-end gap-1.5">
                             <button
                               onClick={() => removeFromCart(item.product.id)}
-                              className="text-stone-400 hover:text-red-600 p-0.5 transition"
+                              className="text-[#7C7A74] hover:text-red-700 p-0.5 transition cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
-                            <div className="flex items-center bg-white rounded-lg border border-stone-300 p-0.5">
+                            <div className="flex items-center bg-[#F5F5F0] rounded-full border border-[#E5E2D9] p-0.5">
                               <button
                                 onClick={() => updateCartQuantity(item.product.id, item.quantity - 1)}
-                                className="p-1 text-stone-500 hover:text-stone-900"
+                                className="p-1 text-[#7C7A74] hover:text-[#1B2A16] cursor-pointer"
                               >
                                 <Minus className="w-3 h-3" />
                               </button>
-                              <span className="px-2 text-xs font-bold text-stone-900">
+                              <span className="px-2 text-xs font-bold text-[#1B2A16]">
                                 {item.quantity}
                               </span>
                               <button
                                 onClick={() => updateCartQuantity(item.product.id, item.quantity + 1)}
-                                className="p-1 text-stone-500 hover:text-stone-900"
+                                className="p-1 text-[#7C7A74] hover:text-[#1B2A16] cursor-pointer"
                               >
                                 <Plus className="w-3 h-3" />
                               </button>
@@ -201,27 +201,27 @@ export const CartDrawer: React.FC = () => {
 
               {/* Drawer Footer Summary */}
               {cart.length > 0 && (
-                <div className="p-5 border-t border-stone-200 bg-stone-50 space-y-3 shrink-0">
-                  <div className="space-y-1.5 text-xs text-stone-600">
+                <div className="p-5 border-t border-[#E5E2D9] bg-white space-y-3 shrink-0">
+                  <div className="space-y-1.5 text-xs text-[#2D332A]">
                     <div className="flex justify-between">
-                      <span>Harvest Subtotal (Direct to Farmers)</span>
-                      <span className="font-bold text-stone-900">₹{subtotal}</span>
+                      <span>Harvest Subtotal (Direct to Growers)</span>
+                      <span className="font-bold text-[#1B2A16]">₹{subtotal}</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Fulfillment & Transport</span>
-                      <span className="font-bold text-stone-900">
-                        {deliveryFee === 0 ? <span className="text-emerald-700 font-bold">FREE</span> : `₹${deliveryFee}`}
+                      <span className="font-bold text-[#1B2A16]">
+                        {deliveryFee === 0 ? <span className="text-[#4A6741] font-bold">FREE</span> : `₹${deliveryFee}`}
                       </span>
                     </div>
-                    <div className="flex justify-between text-sm font-extrabold text-stone-900 pt-2 border-t border-stone-200">
+                    <div className="flex justify-between text-sm font-bold text-[#1B2A16] pt-2 border-t border-[#E5E2D9]">
                       <span>Total Amount</span>
-                      <span className="text-base text-emerald-800 font-display">₹{finalTotal}</span>
+                      <span className="text-base text-[#4A6741] font-serif">₹{finalTotal}</span>
                     </div>
                   </div>
 
                   <button
                     onClick={() => setIsCheckoutOpen(true)}
-                    className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-2xl shadow-lg shadow-emerald-600/30 text-sm transition flex items-center justify-center gap-2 active:scale-95 cursor-pointer"
+                    className="w-full bg-[#4A6741] hover:bg-[#3d5536] text-white font-bold py-3.5 px-4 rounded-full shadow-lg shadow-[#4A674120] text-sm transition flex items-center justify-center gap-2 active:scale-95 cursor-pointer"
                   >
                     <span>Proceed to Direct Checkout</span>
                     <ArrowRight className="w-4 h-4" />

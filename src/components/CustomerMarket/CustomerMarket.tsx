@@ -91,14 +91,14 @@ export const CustomerMarket: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
       {/* Top Customer Tabs: Shop vs Orders */}
-      <div className="flex items-center justify-between border-b border-stone-200 pb-3">
+      <div className="flex items-center justify-between border-b border-[#E5E2D9] pb-3">
         <div className="flex items-center gap-2">
           <button
             onClick={() => setActiveCustomerTab('shop')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition cursor-pointer ${
               activeCustomerTab === 'shop'
-                ? 'bg-emerald-600 text-white shadow-sm'
-                : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100'
+                ? 'bg-[#4A6741] text-white shadow-md shadow-[#4A674120]'
+                : 'text-[#7C7A74] hover:text-[#1B2A16] bg-white border border-[#E5E2D9] hover:bg-[#F5F5F0]'
             }`}
           >
             <Layers className="w-4 h-4" />
@@ -107,16 +107,16 @@ export const CustomerMarket: React.FC = () => {
 
           <button
             onClick={() => setActiveCustomerTab('orders')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition relative ${
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition relative cursor-pointer ${
               activeCustomerTab === 'orders'
-                ? 'bg-emerald-600 text-white shadow-sm'
-                : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100'
+                ? 'bg-[#4A6741] text-white shadow-md shadow-[#4A674120]'
+                : 'text-[#7C7A74] hover:text-[#1B2A16] bg-white border border-[#E5E2D9] hover:bg-[#F5F5F0]'
             }`}
           >
             <Package className="w-4 h-4" />
             <span>My Farm Orders</span>
             {myOrdersCount > 0 && (
-              <span className="bg-amber-400 text-stone-950 font-extrabold text-[10px] w-5 h-5 rounded-full flex items-center justify-center">
+              <span className="bg-[#D4A373] text-white font-extrabold text-[10px] w-5 h-5 rounded-full flex items-center justify-center">
                 {myOrdersCount}
               </span>
             )}
@@ -130,7 +130,7 @@ export const CustomerMarket: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search produce..."
-            className="w-full text-xs px-3 py-1.5 rounded-lg border border-stone-300"
+            className="w-full text-xs px-3 py-1.5 rounded-full border border-[#E5E2D9] bg-white text-[#2D332A]"
           />
         </div>
       </div>
@@ -145,10 +145,10 @@ export const CustomerMarket: React.FC = () => {
               <button
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 border ${
+                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 border cursor-pointer ${
                   selectedCategory === cat.id
-                    ? 'bg-emerald-700 text-white border-emerald-800 shadow-md shadow-emerald-700/20'
-                    : 'bg-white text-stone-700 border-stone-200 hover:border-emerald-300 hover:bg-stone-50'
+                    ? 'bg-[#1B2A16] text-white border-[#1B2A16] shadow-sm'
+                    : 'bg-white text-[#7C7A74] border-[#E5E2D9] hover:border-[#4A6741] hover:text-[#1B2A16] hover:bg-[#F5F5F0]'
                 }`}
               >
                 <span>{cat.icon}</span>
@@ -158,30 +158,30 @@ export const CustomerMarket: React.FC = () => {
           </div>
 
           {/* Secondary Quick Filter & Sort Bar */}
-          <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-stone-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-white p-4 rounded-[24px] border border-[#E5E2D9] shadow-sm flex flex-wrap items-center justify-between gap-3">
             {/* Toggles */}
             <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => setHarvestedTodayOnly((prev) => !prev)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border flex items-center gap-1.5 transition cursor-pointer ${
                   harvestedTodayOnly
-                    ? 'bg-amber-100 text-amber-900 border-amber-300 font-bold'
-                    : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100'
+                    ? 'bg-[#D4A373]/25 text-[#1B2A16] border-[#D4A373] font-bold'
+                    : 'bg-[#F5F5F0] text-[#7C7A74] border-[#E5E2D9] hover:bg-[#E5E2D9]/40'
                 }`}
               >
-                <Clock className="w-3.5 h-3.5 text-amber-600" />
+                <Clock className="w-3.5 h-3.5 text-[#D4A373]" />
                 <span>Harvested Today 🌅</span>
               </button>
 
               <button
                 onClick={() => setOnlyOrganic((prev) => !prev)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border flex items-center gap-1.5 transition cursor-pointer ${
                   onlyOrganic
-                    ? 'bg-emerald-100 text-emerald-900 border-emerald-300 font-bold'
-                    : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100'
+                    ? 'bg-[#4A6741]/20 text-[#1B2A16] border-[#4A6741] font-bold'
+                    : 'bg-[#F5F5F0] text-[#7C7A74] border-[#E5E2D9] hover:bg-[#E5E2D9]/40'
                 }`}
               >
-                <Leaf className="w-3.5 h-3.5 text-emerald-600" />
+                <Leaf className="w-3.5 h-3.5 text-[#4A6741]" />
                 <span>100% Organic Certified 🌿</span>
               </button>
 
@@ -193,7 +193,7 @@ export const CustomerMarket: React.FC = () => {
                     setOnlyOrganic(false);
                     setHarvestedTodayOnly(false);
                   }}
-                  className="text-xs text-stone-500 hover:text-stone-900 underline px-2 py-1"
+                  className="text-xs text-[#7C7A74] hover:text-[#1B2A16] underline px-2 py-1 cursor-pointer"
                 >
                   Reset all filters
                 </button>
@@ -202,13 +202,13 @@ export const CustomerMarket: React.FC = () => {
 
             {/* Sort Dropdown */}
             <div className="flex items-center gap-2">
-              <span className="text-xs text-stone-500 font-medium hidden sm:inline flex items-center gap-1">
+              <span className="text-xs text-[#7C7A74] font-medium hidden sm:inline flex items-center gap-1">
                 <ArrowUpDown className="w-3.5 h-3.5" /> Sort:
               </span>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="text-xs font-semibold text-stone-800 bg-stone-50 px-3 py-1.5 rounded-xl border border-stone-200 focus:outline-none focus:border-emerald-500 cursor-pointer"
+                className="text-xs font-semibold text-[#1B2A16] bg-[#F5F5F0] px-3.5 py-1.5 rounded-full border border-[#E5E2D9] focus:outline-none focus:border-[#4A6741] cursor-pointer"
               >
                 <option value="featured">✨ Featured Harvests</option>
                 <option value="price_low">₹ Price: Low to High</option>
@@ -221,12 +221,12 @@ export const CustomerMarket: React.FC = () => {
 
           {/* Product Grid */}
           {sortedProducts.length === 0 ? (
-            <div className="bg-white rounded-3xl border border-stone-200 p-12 text-center space-y-3">
-              <div className="w-16 h-16 rounded-full bg-stone-100 text-stone-400 mx-auto flex items-center justify-center">
+            <div className="bg-white rounded-[32px] border border-[#E5E2D9] p-12 text-center space-y-3">
+              <div className="w-16 h-16 rounded-full bg-[#F5F5F0] text-[#7C7A74] mx-auto flex items-center justify-center">
                 <Search className="w-8 h-8" />
               </div>
-              <h4 className="text-lg font-bold text-stone-800">No harvests found</h4>
-              <p className="text-xs text-stone-500 max-w-md mx-auto">
+              <h4 className="text-xl font-bold font-serif text-[#1B2A16]">No harvests found</h4>
+              <p className="text-xs text-[#7C7A74] max-w-md mx-auto">
                 Try clearing your search query or removing the filters to see more fresh produce.
               </p>
               <button
@@ -236,13 +236,13 @@ export const CustomerMarket: React.FC = () => {
                   setOnlyOrganic(false);
                   setHarvestedTodayOnly(false);
                 }}
-                className="bg-emerald-600 text-white font-bold text-xs px-4 py-2 rounded-xl"
+                className="bg-[#4A6741] text-white font-bold text-xs px-5 py-2.5 rounded-full shadow-sm cursor-pointer"
               >
                 Show All Produce
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {sortedProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

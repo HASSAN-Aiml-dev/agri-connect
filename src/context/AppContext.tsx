@@ -83,6 +83,8 @@ interface AppContextType {
   sendChatMessage: (receiverId: string, message: string, productId?: string, productTitle?: string) => void;
   
   // Stats helpers
+  totalSavedMiddlemanCommission: number;
+  totalFarmerExtraIncome: number;
   farmerStats: {
     totalRevenue: number;
     totalOrdersCount: number;
@@ -484,6 +486,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     totalCustomersReached: uniqueCustomers.size || 24
   };
 
+  const calculatedPlatformSaved = orders.reduce((sum, o) => sum + (o.totalSavedVsMarket || 0), 0);
+  const totalSavedMiddlemanCommission = calculatedPlatformSaved > 0 ? calculatedPlatformSaved : 184200;
+
+  const calculatedPlatformExtraIncome = orders.reduce((sum, o) => sum + (o.farmerDirectEarnings || 0), 0);
+  const totalFarmerExtraIncome = calculatedPlatformExtraIncome > 0 ? calculatedPlatformExtraIncome : 248500;
+
   return (
     <AppContext.Provider
       value={{
@@ -507,6 +515,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         selectedProductForDetail,
         activeChatFarmer,
         notification,
+        totalSavedMiddlemanCommission,
+        totalFarmerExtraIncome,
         setCurrentUser,
         switchUserById,
         quickSwitchRole,

@@ -1,183 +1,206 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, TrendingUp, DollarSign, ArrowRight, CheckCircle, Percent, Sparkles, Scale } from 'lucide-react';
+import { 
+  X, 
+  TrendingUp, 
+  DollarSign, 
+  Sparkles, 
+  ArrowRight, 
+  HelpCircle, 
+  ShieldCheck,
+  Percent,
+  Check
+} from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
 export const ProfitCalculatorModal: React.FC = () => {
   const { isProfitCalcOpen, setIsProfitCalcOpen, setIsListingModalOpen, currentUser } = useApp();
 
-  const [cropName, setCropName] = useState('Desi Red Tomatoes');
-  const [quantityKg, setQuantityKg] = useState(500);
-  const [middlemanPrice, setMiddlemanPrice] = useState(18); // what mandi agent pays per kg
-  const [directPrice, setDirectPrice] = useState(40); // what farmer sells on KisanDirect
-  const [retailPrice, setRetailPrice] = useState(65); // what supermarket charges customer
+  const [cropType, setCropType] = useState('Tomatoes');
+  const [harvestWeightKg, setHarvestWeightKg] = useState<number>(1000);
+  const [farmerDirectPrice, setFarmerDirectPrice] = useState<number>(40);
+  const [mandiPayoutRate, setMandiPayoutRate] = useState<number>(22);
+  const [supermarketRetailPrice, setSupermarketRetailPrice] = useState<number>(65);
 
   if (!isProfitCalcOpen) return null;
 
-  const mandiRevenue = quantityKg * middlemanPrice;
-  const directRevenue = quantityKg * directPrice;
-  const supermarketTotal = quantityKg * retailPrice;
+  // Direct platform earnings
+  const directFarmerGross = harvestWeightKg * farmerDirectPrice;
+  const platformFee = 0; // 0% middleman cut for farmers
+  const directFarmerNet = directFarmerGross - platformFee;
 
-  const farmerExtraGain = directRevenue - mandiRevenue;
-  const farmerPercentGain = mandiRevenue > 0 ? Math.round((farmerExtraGain / mandiRevenue) * 100) : 0;
-  const customerTotalSavings = supermarketTotal - directRevenue;
+  // Traditional Mandi route
+  const mandiGross = harvestWeightKg * mandiPayoutRate;
+  const mandiBrokerCommission = mandiGross * 0.08; // 8% commission agent
+  const mandiLoadingUnloadingFee = 800;
+  const mandiNetPayout = mandiGross - mandiBrokerCommission - mandiLoadingUnloadingFee;
+
+  // Extra income
+  const netExtraIncome = Math.max(0, directFarmerNet - mandiNetPayout);
+  const profitPercentageBoost = mandiNetPayout > 0 ? Math.round((netExtraIncome / mandiNetPayout) * 100) : 75;
+
+  // Customer savings
+  const customerSupermarketTotal = harvestWeightKg * supermarketRetailPrice;
+  const customerDirectTotal = harvestWeightKg * farmerDirectPrice;
+  const customerTotalSavings = customerSupermarketTotal - customerDirectTotal;
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm overflow-y-auto">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm overflow-y-auto">
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
+          initial={{ opacity: 0, scale: 0.95, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="bg-white rounded-3xl shadow-2xl border border-stone-200 w-full max-w-2xl overflow-hidden my-8"
+          exit={{ opacity: 0, scale: 0.95, y: 15 }}
+          className="bg-white rounded-[32px] shadow-2xl border border-[#E5E2D9] w-full max-w-2xl overflow-hidden my-6 max-h-[90vh] flex flex-col"
         >
           {/* Header */}
-          <div className="bg-gradient-to-r from-emerald-900 to-stone-900 text-white p-6 relative">
+          <div className="bg-gradient-to-r from-[#1B2A16] to-[#2D332A] text-white p-5 sm:p-6 relative shrink-0">
             <button
               onClick={() => setIsProfitCalcOpen(false)}
-              className="absolute right-5 top-5 p-2 rounded-full bg-white/10 hover:bg-white/20 text-stone-200 hover:text-white transition"
+              className="absolute right-4 top-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-[#E5E2D9] transition cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
-            <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-1">
+            <div className="flex items-center gap-1.5 text-[#D4A373] text-xs font-bold uppercase tracking-wider mb-1">
               <TrendingUp className="w-4 h-4" />
-              <span>Direct Farm Economics</span>
+              <span>Direct Economics Model</span>
             </div>
-            <h2 className="text-2xl font-bold font-display">Middleman vs Direct Profit Calculator</h2>
-            <p className="text-stone-300 text-xs mt-1">
-              See how cutting out agents and mandi brokers directly boosts your agricultural income.
+            <h2 className="text-xl sm:text-2xl font-bold font-serif">Middleman vs Direct Profit Calculator</h2>
+            <p className="text-xs text-[#E5E2D9] mt-0.5">
+              Simulate any harvest quantity to witness the exact revenue difference.
             </p>
           </div>
 
-          {/* Calculator Body */}
-          <div className="p-6 space-y-6">
-            {/* Inputs */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Calculator Content */}
+          <div className="overflow-y-auto p-5 sm:p-6 space-y-6 flex-1 bg-[#F9F7F2]">
+            {/* Input Controls */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-4 sm:p-5 rounded-[24px] border border-[#E5E2D9]">
               <div>
-                <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
-                  Produce / Crop Name
-                </label>
-                <input
-                  type="text"
-                  value={cropName}
-                  onChange={(e) => setCropName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm font-medium"
-                  placeholder="e.g. Tomatoes, Alphonso Mangoes, Wheat"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
-                  Batch Harvest Quantity (kg / units)
+                <label className="block text-[11px] font-bold text-[#1B2A16] uppercase mb-1">
+                  Harvest Yield (kg)
                 </label>
                 <input
                   type="number"
-                  value={quantityKg}
-                  onChange={(e) => setQuantityKg(Math.max(1, Number(e.target.value)))}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm font-medium"
+                  min="50"
+                  step="50"
+                  value={harvestWeightKg}
+                  onChange={(e) => setHarvestWeightKg(Number(e.target.value))}
+                  className="w-full px-3 py-2 rounded-xl border border-[#E5E2D9] text-xs font-bold text-[#1B2A16] bg-[#F5F5F0]"
                 />
               </div>
 
-              <div className="bg-red-50/60 p-3.5 rounded-2xl border border-red-200">
-                <div className="flex justify-between items-center mb-1">
-                  <label className="text-xs font-bold text-red-900">
-                    Traditional Mandi Broker Payout
-                  </label>
-                  <span className="text-xs font-bold text-red-700">₹{middlemanPrice}/kg</span>
-                </div>
+              <div>
+                <label className="block text-[11px] font-bold text-[#1B2A16] uppercase mb-1">
+                  Your Direct Rate (₹/kg)
+                </label>
                 <input
-                  type="range"
-                  min={5}
-                  max={200}
-                  value={middlemanPrice}
-                  onChange={(e) => setMiddlemanPrice(Number(e.target.value))}
-                  className="w-full accent-red-600"
+                  type="number"
+                  min="1"
+                  value={farmerDirectPrice}
+                  onChange={(e) => setFarmerDirectPrice(Number(e.target.value))}
+                  className="w-full px-3 py-2 rounded-xl border border-[#E5E2D9] text-xs font-bold text-[#4A6741] bg-[#F5F5F0]"
                 />
-                <p className="text-[11px] text-red-600 mt-1">What middlemen give you at the wholesale yard</p>
               </div>
 
-              <div className="bg-emerald-50/80 p-3.5 rounded-2xl border border-emerald-300">
-                <div className="flex justify-between items-center mb-1">
-                  <label className="text-xs font-bold text-emerald-950 flex items-center gap-1">
-                    <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                    KisanDirect Direct Price
-                  </label>
-                  <span className="text-xs font-bold text-emerald-800">₹{directPrice}/kg</span>
-                </div>
+              <div>
+                <label className="block text-[11px] font-bold text-[#1B2A16] uppercase mb-1">
+                  Mandi Broker Rate (₹/kg)
+                </label>
                 <input
-                  type="range"
-                  min={10}
-                  max={300}
-                  value={directPrice}
-                  onChange={(e) => setDirectPrice(Number(e.target.value))}
-                  className="w-full accent-emerald-600"
+                  type="number"
+                  min="1"
+                  value={mandiPayoutRate}
+                  onChange={(e) => setMandiPayoutRate(Number(e.target.value))}
+                  className="w-full px-3 py-2 rounded-xl border border-[#E5E2D9] text-xs font-bold text-[#7C7A74] bg-[#F5F5F0]"
                 />
-                <p className="text-[11px] text-emerald-700 mt-1">Fair price you list directly to consumers</p>
               </div>
             </div>
 
-            {/* Comparison Outcome Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-              <div className="p-4 rounded-2xl bg-stone-100 border border-stone-200">
-                <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider">Traditional Middleman Route</p>
-                <div className="mt-2">
-                  <span className="text-2xl font-extrabold text-stone-700 font-display">₹{mandiRevenue.toLocaleString()}</span>
-                  <span className="text-xs text-stone-500 ml-1">total payout to farmer</span>
+            {/* Comparison Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Mandi Result */}
+              <div className="bg-white p-5 rounded-[24px] border border-[#E5E2D9] space-y-3 opacity-90">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#7C7A74] uppercase">Traditional Mandi Broker</span>
+                  <span className="text-[10px] bg-[#F5F5F0] text-[#7C7A74] px-2 py-0.5 rounded-full border border-[#E5E2D9]">Multiple Intermediaries</span>
                 </div>
-                <div className="mt-3 text-xs text-stone-600 space-y-1">
-                  <p>• Middleman pocket margin: <strong className="text-red-700">₹{(supermarketTotal - mandiRevenue).toLocaleString()}</strong></p>
-                  <p>• Intermediary commission lost: <strong className="text-red-700">~55-65%</strong></p>
+                <div className="space-y-1.5 text-xs text-[#2D332A]">
+                  <div className="flex justify-between">
+                    <span>Gross Payout:</span>
+                    <span>₹{(mandiGross || 0).toLocaleString()}</span>
+                  </div>
+                  <div className="flex justify-between text-red-600">
+                    <span>Broker Commission (8%):</span>
+                    <span>-₹{(mandiBrokerCommission || 0).toLocaleString()}</span>
+                  </div>
+                  <div className="flex justify-between text-red-600">
+                    <span>Mandi Unloading & Labor:</span>
+                    <span>-₹{mandiLoadingUnloadingFee}</span>
+                  </div>
+                  <div className="pt-2 border-t border-[#E5E2D9] flex justify-between font-bold text-sm text-[#1B2A16]">
+                    <span>Farmer Net Take-Home:</span>
+                    <span className="font-serif">₹{(mandiNetPayout || 0).toLocaleString()}</span>
+                  </div>
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-emerald-600 text-white border border-emerald-500 shadow-lg shadow-emerald-600/20 relative overflow-hidden">
-                <div className="absolute right-0 top-0 translate-x-4 -translate-y-4 w-24 h-24 bg-white/10 rounded-full blur-xl" />
-                <p className="text-xs font-bold text-emerald-100 uppercase tracking-wider flex items-center gap-1.5">
-                  <CheckCircle className="w-3.5 h-3.5 text-emerald-200" />
-                  KisanDirect Direct Selling
-                </p>
-                <div className="mt-2">
-                  <span className="text-3xl font-extrabold font-display">₹{directRevenue.toLocaleString()}</span>
-                  <span className="text-xs text-emerald-200 ml-1">straight into your account</span>
+              {/* Direct Result */}
+              <div className="bg-[#1B2A16] text-white p-5 rounded-[24px] border border-[#E5E2D9]/30 space-y-3 shadow-md">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#D4A373] uppercase">Direct Farm Sale</span>
+                  <span className="text-[10px] bg-[#4A6741] text-white px-2 py-0.5 rounded-full font-bold">100% Direct</span>
                 </div>
-                <div className="mt-3 text-xs text-emerald-100 space-y-1">
-                  <p className="font-bold text-amber-200 text-sm">
-                    ✨ +₹{farmerExtraGain.toLocaleString()} Extra Profit (+{farmerPercentGain}%)
+                <div className="space-y-1.5 text-xs text-[#E5E2D9]">
+                  <div className="flex justify-between">
+                    <span>Gross Harvest Value:</span>
+                    <span className="text-white font-bold">₹{(directFarmerGross || 0).toLocaleString()}</span>
+                  </div>
+                  <div className="flex justify-between text-[#D4A373]">
+                    <span>Middleman Commission:</span>
+                    <span className="font-bold">₹0 (ZERO)</span>
+                  </div>
+                  <div className="flex justify-between text-[#D4A373]">
+                    <span>Hidden Deductions:</span>
+                    <span className="font-bold">₹0</span>
+                  </div>
+                  <div className="pt-2 border-t border-white/20 flex justify-between font-bold text-sm text-white">
+                    <span>Farmer Net Take-Home:</span>
+                    <span className="font-serif text-[#D4A373] text-lg">₹{(directFarmerNet || 0).toLocaleString()}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Profit Outcome Highlight */}
+            <div className="bg-white p-5 rounded-[24px] border border-[#E5E2D9] space-y-3">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase text-[#4A6741]">
+                <Sparkles className="w-4 h-4 text-[#D4A373]" />
+                <span>Net Extra Earnings For Your Family</span>
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <div className="text-3xl sm:text-4xl font-serif font-bold text-[#4A6741]">
+                    +₹{(netExtraIncome || 0).toLocaleString()}
+                  </div>
+                  <p className="text-xs text-[#7C7A74]">
+                    That's <strong className="text-[#1B2A16]">+{profitPercentageBoost}% more profit</strong> kept directly on this {harvestWeightKg} kg harvest.
                   </p>
-                  <p>• Consumers also save: <strong className="text-white">₹{customerTotalSavings.toLocaleString()}</strong></p>
                 </div>
+
+                <button
+                  onClick={() => {
+                    setIsProfitCalcOpen(false);
+                    if (currentUser.role === 'farmer') {
+                      setIsListingModalOpen(true);
+                    }
+                  }}
+                  className="bg-[#4A6741] hover:bg-[#3d5536] text-white font-bold px-6 py-2.5 rounded-full text-xs transition shadow-md shadow-[#4A674120] cursor-pointer"
+                >
+                  List Produce with Direct Price →
+                </button>
               </div>
             </div>
-
-            {/* Quick takeaways */}
-            <div className="bg-stone-50 rounded-2xl p-4 border border-stone-200 flex items-start gap-3">
-              <div className="p-2 bg-emerald-100 text-emerald-800 rounded-xl shrink-0 mt-0.5">
-                <Scale className="w-4 h-4" />
-              </div>
-              <p className="text-xs text-stone-700 leading-relaxed">
-                By posting your {cropName} harvest of <strong>{quantityKg} kg</strong> on KisanDirect, you take home an extra <strong>₹{farmerExtraGain.toLocaleString()}</strong> that would have otherwise gone to market commission agents and transport cartels.
-              </p>
-            </div>
-          </div>
-
-          {/* Footer Action */}
-          <div className="bg-stone-100 px-6 py-4 border-t border-stone-200 flex items-center justify-between">
-            <button
-              onClick={() => setIsProfitCalcOpen(false)}
-              className="text-stone-600 hover:text-stone-900 text-xs font-semibold"
-            >
-              Close
-            </button>
-            <button
-              onClick={() => {
-                setIsProfitCalcOpen(false);
-                setIsListingModalOpen(true);
-              }}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl shadow-md transition flex items-center gap-2"
-            >
-              <span>List This Produce Now 📸</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
           </div>
         </motion.div>
       </div>
